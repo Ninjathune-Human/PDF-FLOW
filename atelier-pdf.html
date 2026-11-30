@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atelier PDF</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FAFAFA">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Atelier PDF">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" crossorigin="anonymous"></script>
 <style>
   /* Geist : une seule famille, rendue à l'identique sur PC, iPad et iPhone.
      Sans elle, Windows retombe sur Segoe UI et l'interface perd sa tenue. */
@@ -133,17 +137,17 @@
      deux enveloppes (.dsx, .dsy), la rotation sur la feuille (.ds). Les styles de repos sont l'image fixe du mouvement réduit. */
   .dropstage{position:relative;width:200px;height:86px;margin-bottom:6px}
   .dslot{position:absolute;inset-inline-start:50%;top:50%;width:48px;height:66px;margin:-33px 0 0 -24px;border:1.5px dashed var(--line-strong);border-radius:5px;
-    animation:dsSlot 8s infinite;transition:transform .2s var(--ease),border-color .2s,background .2s}
+    animation:dsSlot 8s 3;transition:transform .2s var(--ease),border-color .2s,background .2s}
   .dsx,.dsy,.ds{position:absolute;inset:0;display:block}
   .dsx{inset:auto;inset-inline-start:50%;top:50%;width:48px;height:66px;margin:-33px 0 0 -24px;transition:opacity .15s}
   .ds{background:#fff;border-radius:3px;box-shadow:0 0 0 .5px rgba(9,9,11,.16),0 1px 2px rgba(9,9,11,.08),0 8px 16px -8px rgba(9,9,11,.32)}
   .ds svg{display:block;width:48px;height:66px}
-  .dsx.a{transform:translateX(-46px);animation:dsxA 8s infinite} .dsx.a .dsy{transform:translateY(5px);animation:dsyA 8s infinite} .dsx.a .ds{transform:rotate(-8deg);animation:dsrA 8s infinite}
-  .dsx.c{transform:translateX(46px);animation:dsxC 8s infinite} .dsx.c .dsy{transform:translateY(5px);animation:dsyC 8s infinite} .dsx.c .ds{transform:rotate(8deg);animation:dsrC 8s infinite}
-  .dsx.b{animation:dsxB 8s infinite} .dsx.b .dsy{transform:translateY(-3px);animation:dsyB 8s infinite} .dsx.b .ds{animation:dsrB 8s infinite}
-  .ds .d-hl{transform-box:fill-box;transform-origin:left center;animation:dsHl 8s infinite}
-  .ds .d-pen{stroke-dasharray:1;animation:dsPen 8s infinite}
-  .ds .d-crop{transform-box:fill-box;transform-origin:center;animation:dsCrop 8s infinite}
+  .dsx.a{transform:translateX(-46px);animation:dsxA 8s 3} .dsx.a .dsy{transform:translateY(5px);animation:dsyA 8s 3} .dsx.a .ds{transform:rotate(-8deg);animation:dsrA 8s 3 forwards}
+  .dsx.c{transform:translateX(46px);animation:dsxC 8s 3} .dsx.c .dsy{transform:translateY(5px);animation:dsyC 8s 3} .dsx.c .ds{transform:rotate(8deg);animation:dsrC 8s 3 forwards}
+  .dsx.b{animation:dsxB 8s 3} .dsx.b .dsy{transform:translateY(-3px);animation:dsyB 8s 3} .dsx.b .ds{animation:dsrB 8s 3 forwards}
+  .ds .d-hl{transform-box:fill-box;transform-origin:left center;animation:dsHl 8s 3}
+  .ds .d-pen{stroke-dasharray:1;animation:dsPen 8s 3}
+  .ds .d-crop{transform-box:fill-box;transform-origin:center;animation:dsCrop 8s 3}
   @keyframes dsxA{0%{transform:translateX(-190px);animation-timing-function:cubic-bezier(.16,.84,.3,1)} 10.62%{transform:translateX(-46px)} 67.5%{transform:translateX(-46px);animation-timing-function:cubic-bezier(.6,0,.3,1)} 75%{transform:translateX(0px)} 84.38%{transform:translateX(0px)} 84.5%{transform:translateX(-190px)} 100%{transform:translateX(-190px)}}
   @keyframes dsyA{0%{transform:translateY(-230px);animation-timing-function:cubic-bezier(.16,.84,.3,1)} 12.5%{transform:translateY(5px)} 67.5%{transform:translateY(5px);animation-timing-function:cubic-bezier(.6,0,.3,1)} 75%{transform:translateY(5px);animation-timing-function:cubic-bezier(.5,0,.9,.4)} 82.5%{transform:translateY(31px)} 84.38%{transform:translateY(31px)} 84.5%{transform:translateY(-230px)} 100%{transform:translateY(-230px)}}
   @keyframes dsrA{0%{transform:rotate(-40deg) scale(1);opacity:1;animation-timing-function:cubic-bezier(.16,.84,.3,1)} 11.25%{transform:rotate(-11deg) scale(1);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)} 16.88%{transform:rotate(-8deg) scale(1);opacity:1} 67.5%{transform:rotate(-8deg) scale(1);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)} 75%{transform:rotate(0deg) scale(1);opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.4)} 82.5%{transform:rotate(0deg) scale(0.86);opacity:0} 98.75%{transform:rotate(-40deg) scale(1);opacity:0} 100%{transform:rotate(-40deg) scale(1);opacity:1}}
@@ -157,6 +161,9 @@
   @keyframes dsPen{0%{stroke-dashoffset:1;opacity:0} 38.5%{stroke-dashoffset:1;opacity:0} 38.75%{stroke-dashoffset:1;opacity:1;animation-timing-function:cubic-bezier(.4,0,.2,1)} 47.5%{stroke-dashoffset:0;opacity:1} 87.5%{stroke-dashoffset:0;opacity:1} 87.62%{stroke-dashoffset:1;opacity:0} 100%{stroke-dashoffset:1;opacity:0}}
   @keyframes dsCrop{0%{transform:scale(1.2);opacity:0} 50%{transform:scale(1.2);opacity:0} 52.5%{transform:scale(1.2);opacity:1;animation-timing-function:cubic-bezier(.6,0,.3,1)} 61.25%{transform:scale(1);opacity:1} 87.5%{transform:scale(1);opacity:1} 87.62%{transform:scale(1.2);opacity:0} 100%{transform:scale(1.2);opacity:0}}
   @keyframes dsSlot{0%{transform:scale(1)} 82.5%{transform:scale(1);animation-timing-function:cubic-bezier(.6,0,.3,1)} 91.25%{transform:scale(1.07);animation-timing-function:cubic-bezier(.6,0,.3,1)} 100%{transform:scale(1)}}
+  /* après trois boucles (24 s), la scène s'arrête sur l'éventail : les feuilles, restées effacées (forwards), y apparaissent en fondu */
+  .dropstage.rest .ds{animation:dsIn .7s var(--ease) both}
+  @keyframes dsIn{from{opacity:0}}
   /* fichier tenu au-dessus de la zone : les feuilles s'effacent, l'emplacement s'ouvre et attend */
   .shell.drag .plate .dsx{opacity:0}
   .shell.drag .plate .dslot{animation:none;transform:scale(1.16);border-color:var(--ink);background:var(--surface)}
@@ -390,7 +397,7 @@
   .crop-rect .h.s{left:50%;bottom:calc(var(--hsz)/-2 - 1px);transform:translateX(-50%);cursor:ns-resize}
   .crop-rect .h.w{left:calc(var(--hsz)/-2 - 1px);top:50%;transform:translateY(-50%);cursor:ew-resize}
   .crop-rect .h.e{right:calc(var(--hsz)/-2 - 1px);top:50%;transform:translateY(-50%);cursor:ew-resize}
-  .dside{width:264px;flex:0 0 auto;border-inline-start:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:16px;overflow:auto}
+  .dside{width:264px;flex:0 0 auto;border-inline-start:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:16px;overflow:auto;overscroll-behavior:contain}
   .dside .grp{font-size:var(--fs-sm);color:var(--muted);line-height:1.55}
   .dside .grp b{color:var(--ink);font-weight:600}
   .dside .tbtn{width:100%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),var(--shadow-xs)}
@@ -404,7 +411,7 @@
   @media (max-width:680px){ .dbody{flex-direction:column} .dside{width:auto;border-inline-start:0;border-top:1px solid var(--line)} }
 
   /* choix des pages à insérer */
-  .addbody{flex:1;min-height:0;overflow:auto;padding:4px 18px 18px}
+  .addbody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 18px 18px}
   .addnote{margin:16px 22px 4px;padding:12px 14px;border-radius:var(--r-md);background:var(--subtle);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-2);font-size:var(--fs-sm);line-height:1.5}
   .addnote b{font-weight:600;color:var(--ink)}
   .addfile{margin:18px 4px 10px;font-size:var(--fs-md);font-weight:600;letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -499,6 +506,9 @@
   input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 1px 3px rgba(0,0,0,.25)}
   input[type=range]:focus-visible{outline:none}
   input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 0 0 4px var(--ring)}
+  input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 0 0 4px var(--ring)}
+  /* commandes : pas de délai ni de zoom au double appui */
+  button,a,label,input,textarea,summary{touch-action:manipulation}
   /* surlignage de recherche dans la scène d'annotation, sous les annotations */
   .findhl{fill:#FFD400;fill-opacity:.6;stroke:#F0A000;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none;mix-blend-mode:multiply}
   /* occurrence courante, atteinte par Entrée : orangée, trait plus franc */
@@ -559,7 +569,7 @@
   .fclear:hover{color:var(--ink)}
   .findcount{overflow:hidden;text-overflow:ellipsis;min-width:0}
   @media (pointer:coarse){ .fclear{width:28px;height:28px} .fclear .i{width:15px;height:15px} }
-  .ahelp-list{flex:1;min-height:0;overflow:auto;padding:0 8px 14px;-webkit-user-select:text;user-select:text}
+  .ahelp-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 8px 14px;-webkit-user-select:text;user-select:text}
   .ahelp-sec{margin:14px 8px 4px;font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
   .hitem{display:grid;grid-template-columns:32px minmax(0,1fr);gap:2px 12px;padding:10px 8px;border-radius:var(--r-md)}
   .hitem:hover,.hitem.pin{background:var(--subtle)}
@@ -712,12 +722,12 @@
           <div class="menuwrap">
             <button class="mbtn" id="mPages" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuPages">Modifier <span class="chev" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
             <div class="menu" id="menuPages" hidden>
-              <button class="tbtn" id="btnAdd" type="button" title="Ajouter des pages PDF ou des images"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14h6"/></svg>Ajouter des pages…</button>
+              <button class="tbtn" id="btnAdd" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14h6"/></svg>Ajouter des pages…</button>
               <button class="tbtn" id="btnBlank" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7z"/><path d="M14 3v4h4"/></svg>Insérer une page blanche</button>
               <button class="tbtn" id="selExtract" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V13"/><path d="M15 3h6v6M21 3l-9 9"/></svg>Extraire la sélection…</button>
               <div class="msep" aria-hidden="true"></div>
               <button class="tbtn" id="btnCrop" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5V16a2 2 0 0 0 2 2h13.5"/><path d="M2.5 6H16a2 2 0 0 1 2 2v13.5"/></svg>Recadrer…</button>
-              <button class="tbtn" id="btnTrim" type="button" aria-pressed="false" title="Supprimer les marges" aria-label="Supprimer les marges"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Supprimer les marges</button>
+              <button class="tbtn" id="btnTrim" type="button" aria-pressed="false" aria-label="Supprimer les marges"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Supprimer les marges</button>
               <div class="msep" aria-hidden="true"></div>
               <button class="tbtn" id="btnUnlock" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/></svg>Déverrouiller…</button>
             </div>
@@ -734,7 +744,7 @@
           </div>
           <div class="findfield">
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-            <input type="search" id="findIn" placeholder="Rechercher" aria-label="Rechercher dans le document" autocomplete="off" spellcheck="false">
+            <input type="search" id="findIn" placeholder="Rechercher…" aria-label="Rechercher dans le document" autocomplete="off" spellcheck="false">
             <span class="findcount" id="findCount" role="status" aria-live="polite"></span>
             <button class="fclear" id="findClear" type="button" aria-label="Effacer la recherche" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8 8 16M8 8l8 8"/></svg></button>
           </div>
@@ -836,7 +846,7 @@
           <div class="pw" id="pwWrap">
             <label for="pw">Mot de passe du PDF</label>
             <div class="row">
-              <input type="password" id="pw" placeholder="Saisissez le mot de passe" autocomplete="off" spellcheck="false" enterkeyhint="go">
+              <input type="password" id="pw" placeholder="Mot de passe…" autocomplete="off" spellcheck="false" enterkeyhint="go">
               <button class="reveal" id="revealBtn" type="button" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
           </div>
@@ -878,9 +888,9 @@
           <button data-k="eng" aria-selected="false" style="flex:1">Anglais</button>
           <button data-k="fra+eng" aria-selected="false" style="flex:1">Les deux</button>
         </div>
-        <p id="ocrDesc" style="font-size:var(--fs-sm);color:var(--muted);line-height:1.55;margin:0">Ajoute une couche de texte invisible calée sur le texte détecté, pour rendre le PDF sélectionnable et interrogeable — l'image visible n'est pas modifiée. La qualité dépend de la netteté du scan ; relancer l'OCR sur une page remplace le résultat précédent.</p>
+        <p id="ocrDesc" style="font-size:var(--fs-sm);color:var(--muted);line-height:1.55;margin:0">Ajoute une couche de texte invisible calée sur le texte détecté, pour rendre le PDF sélectionnable et interrogeable — l'image visible n'est pas modifiée. La qualité dépend de la netteté du scan ; relancer l'OCR sur une page remplace le résultat précédent.</p>
         <div id="ocrProgress" hidden>
-          <div style="height:4px;background:var(--subtle);border-radius:99px;overflow:hidden;margin-bottom:8px"><div id="ocrBar" style="height:100%;width:0%;background:var(--primary);transition:width .15s"></div></div>
+          <div style="height:4px;background:var(--subtle);border-radius:99px;overflow:hidden;margin-bottom:8px"><div id="ocrBar" style="height:100%;width:100%;background:var(--primary);transform:scaleX(0);transform-origin:0 50%;transition:transform .15s"></div></div>
           <span id="ocrStatus" role="status" aria-live="polite" style="font-size:var(--fs-sm);color:var(--muted)">—</span>
         </div>
         <button class="btn primary" id="ocrGo" type="button">Lancer la reconnaissance</button>
@@ -901,7 +911,7 @@
           <button data-k="opt" aria-selected="false" style="flex:1">Optimisé</button>
           <button data-k="fort" aria-selected="false" style="flex:1">Fort</button>
         </div>
-        <p style="font-size:var(--fs-sm);color:var(--muted);line-height:1.55;margin:0">Chaque page est ré-encodée en image à la résolution choisie — idéal pour alléger des scans ou des plans volumineux. Le texte natif (sélectionnable) devient alors une image et n'est plus recherchable dans le fichier compressé ; les annotations restent nettes et vectorielles.</p>
+        <p style="font-size:var(--fs-sm);color:var(--muted);line-height:1.55;margin:0">Chaque page est ré-encodée en image à la résolution choisie — idéal pour alléger des scans ou des plans volumineux. Le texte natif (sélectionnable) devient alors une image et n'est plus recherchable dans le fichier compressé ; les annotations restent nettes et vectorielles.</p>
         <button class="btn primary" id="cpGo" type="button">Compresser et télécharger</button>
       </div>
     </div>
@@ -967,13 +977,13 @@
         <span class="spacer"></span>
         <div class="findfield">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-          <input type="search" id="anFindIn" placeholder="Rechercher" aria-label="Rechercher dans le document" autocomplete="off" spellcheck="false">
+          <input type="search" id="anFindIn" placeholder="Rechercher…" aria-label="Rechercher dans le document" autocomplete="off" spellcheck="false">
           <span class="findcount" id="anFindCount" role="status" aria-live="polite"></span>
           <button class="fclear" id="anFindClear" type="button" aria-label="Effacer la recherche" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8 8 16M8 8l8 8"/></svg></button>
         </div>
         <div class="zoomgrp" role="group" aria-label="Zoom">
           <button class="iconbtn" id="anZoomOut" type="button" aria-label="Réduire"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
-          <button class="linklike" id="anZoomLbl" type="button" title="Ajuster à la fenêtre">100 %</button>
+          <button class="linklike" id="anZoomLbl" type="button" data-tip="Ajuster à la fenêtre" aria-label="Zoom 100 %, ajuster à la fenêtre">100 %</button>
           <button class="iconbtn" id="anZoomIn" type="button" aria-label="Agrandir"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
         </div>
       </div>
@@ -992,14 +1002,14 @@
           <button class="atool" data-tool="image" data-tip="Insérer une image ou un PDF" aria-label="Insérer une image ou un PDF"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.5"/><path d="m20.5 15.5-4.5-4.5-9 8.5"/></svg></button>
           <button class="atool clipt" data-tool="clip" data-tip="Copier une zone" aria-label="Copier une zone"><span class="clipbox" aria-hidden="true"><img id="anClipThumb" alt="" hidden></span></button>
           <span class="asep" aria-hidden="true"></span>
-          <button class="atool" data-tool="redact" data-tip="Masque : supprime définitivement le contenu" aria-label="Masque (supprime définitivement le contenu)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="3" y="7" width="18" height="10" rx="2"/></svg></button>
+          <button class="atool" data-tool="redact" data-tip="Masque : supprime définitivement le contenu" aria-label="Masque (supprime définitivement le contenu)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="3" y="7" width="18" height="10" rx="2"/></svg></button>
         </div>
         <div class="astagewrap">
           <div class="astage" id="anStage">
             <div class="anrot" id="anRot">
               <canvas id="anCanvas"></canvas>
               <svg id="anSvg" xmlns="http://www.w3.org/2000/svg"></svg>
-              <textarea id="anText" spellcheck="false"></textarea>
+              <textarea id="anText" spellcheck="false" aria-label="Texte de l'annotation"></textarea>
             </div>
           </div>
         </div>
@@ -1007,7 +1017,7 @@
           <div class="ahelp-head"><h3>Mode d'emploi</h3><button class="iconbtn" id="anHelpClose" type="button" aria-label="Fermer le mode d'emploi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7 7 17M7 7l10 10"/></svg></button></div>
           <div class="findfield">
             <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
-            <input type="search" id="anHelpIn" placeholder="Que voulez-vous faire ?" aria-label="Interroger le mode d'emploi" autocomplete="off" spellcheck="false">
+            <input type="search" id="anHelpIn" placeholder="Que voulez-vous faire ?" aria-label="Interroger le mode d'emploi" autocomplete="off" spellcheck="false">
             <button class="fclear" id="anHelpClear" type="button" aria-label="Effacer la recherche" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8 8 16M8 8l8 8"/></svg></button>
           </div>
           <div class="ahelp-list" id="anHelpList" role="list"></div>
@@ -1028,14 +1038,16 @@ if(pdfjsLib){
   const NOISE=/^Warning: (Setting up fake worker|TT: undefined function)/;
   for(const m of ['log','warn']){ const orig=console[m].bind(console); console[m]=(...a)=>{ if(typeof a[0]==='string' && NOISE.test(a[0])) return; orig(...a); }; }
 }
-const QPDF_ESM = "https://cdn.jsdelivr.net/npm/@neslinesli93/qpdf-wasm/+esm";
-const QPDF_WASM = "https://cdn.jsdelivr.net/npm/@neslinesli93/qpdf-wasm/dist/qpdf.wasm";
+const QPDF_ESM = "https://cdn.jsdelivr.net/npm/@neslinesli93/qpdf-wasm@0.3.1/+esm";
+const QPDF_WASM = "https://cdn.jsdelivr.net/npm/@neslinesli93/qpdf-wasm@0.3.1/dist/qpdf.wasm";
 const MM = 2.834645669; // mm -> pt
 
 /* ============ elements ============ */
 const $=id=>document.getElementById(id);
 const shell=$('shell'), workspace=$('workspace');
 const fileIn=$('file'), intake=$('intake'), addfile=$('addfile');
+/* scène d'accueil : trois boucles, puis l'éventail se pose (une animation sans fin à côté du contenu distrait) */
+document.querySelector('.dropstage')?.addEventListener('animationend',e=>e.currentTarget.classList.add('rest'),{once:true});
 const fnameEl=$('fname'), fsizeEl=$('fsize'), newfileBtn=$('newfile');
 const unlockModal=$('unlockModal'), unlockClose=$('unlockClose'), btnUnlock=$('btnUnlock');
 const grid=$('grid');
@@ -1100,7 +1112,8 @@ function hideNotice(){ clearTimeout(noticeTimer); notice.hidden=true; noticeAct.
 noticeClose.addEventListener('click',hideNotice);
 
 /* ============ helpers ============ */
-const fmtSize=b=>b<1024?b+' o':b<1048576?(b/1024).toFixed(0)+' Ko':(b/1048576).toFixed(1)+' Mo';
+const NF0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}), NF1=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1});
+const fmtSize=b=>b<1024?b+'\u00a0o':b<1048576?NF0.format(b/1024)+'\u00a0Ko':NF1.format(b/1048576)+'\u00a0Mo';
 function download(bytes,name,type='application/pdf'){ const blob=new Blob([bytes],{type}); const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
 function toast(el,kind,html){ el.dataset.kind=kind; el.querySelector('.txt').innerHTML=html; }
 
@@ -1178,9 +1191,9 @@ async function onFile(file){
   if(!file) return false;
   const warns=[]; let bytes;
   try{ bytes=await fileToPdf(file, warns); }
-  catch(err){ console.error('Ouverture :',err); notify(readFailMsg([file]),{kind:'warn'}); return false; }
+  catch(err){ console.error('Ouverture :',err); notify(readFailMsg([file]),{kind:'warn'}); return false; }
   await openDocument(bytes, isPdf(file) ? file.name : file.name.replace(/\.[^.]+$/,'')+'.pdf');
-  if(isWord(file)) notify(['Conversion bêta : vérifiez la mise en page. Pour un rendu exact, exportez le document en PDF depuis Word ou Pages.', ...warns].join(' '));
+  if(isWord(file)) notify(['Conversion bêta : vérifiez la mise en page. Pour un rendu exact, exportez le document en PDF depuis Word ou Pages.', ...warns].join(' '));
   return true;
 }
 async function openDocument(bytes, name){
@@ -1205,6 +1218,7 @@ async function openDocument(bytes, name){
   }
   docLocked=!editable;
   renderGrid();
+  savedSig=printSig();
   if(!editable) openUnlock();
 }
 function openUnlock(){ closeMenus(); unlockModal.classList.add('show'); if(!uAnalyzed) analyzeUnlock(); }
@@ -1290,6 +1304,7 @@ function renderGrid(){
   }
   pages.forEach((pg,idx)=>{
     const card=document.createElement('div'); card.className='pcard'; card.tabIndex=0; card.dataset.id=pg.id;
+    card.setAttribute('aria-label','Page '+(idx+1)+(pg.blank?', blanche':''));
     card.dataset.sel=selected.has(pg.id)?'1':'0';
     if(findHits.get(pg.id)?.length) card.dataset.find=findHits.get(pg.id).length;
     const tw=document.createElement('div'); tw.className='thumbwrap'+(pg.blank?' blank':'');
@@ -1306,7 +1321,11 @@ function renderGrid(){
     /* un clic sur la vignette ne retient qu'elle ; la pastille sert à en cumuler plusieurs */
     card.addEventListener('click',e=>clickSelect(pg.id,card,e));
     card.addEventListener('dblclick',()=>{ if(!pg.blank) openAnnot(pg.id); });
-    card.addEventListener('keydown',e=>{ if(e.key==='Enter'){ if(!pg.blank) openAnnot(pg.id); } else if(e.key===' '){ e.preventDefault(); toggleSelect(pg.id,card);} });
+    card.addEventListener('keydown',e=>{
+      if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ e.preventDefault();   // équivalent clavier du glisser
+        if(movePagesBy(selected.has(pg.id)?[...selected]:[pg.id], e.key==='ArrowLeft'?-1:1)){ renderGrid(); grid.querySelector(`.pcard[data-id="${pg.id}"]`)?.focus(); }
+        return; }
+      if(e.key==='Enter'){ if(!pg.blank) openAnnot(pg.id); } else if(e.key===' '){ e.preventDefault(); toggleSelect(pg.id,card);} });
     grid.appendChild(card);
     if(!pg.blank){ if(thumbIO) thumbIO.observe(card); else renderThumb(pg, tw); }
   });
@@ -1583,7 +1602,7 @@ selExtract.addEventListener('click',async()=>{
   if(!list.length){ notify('Sélectionnez d\'abord les pages à extraire, en cliquant sur leurs vignettes.',{kind:'warn'}); return; }
   selExtract.disabled=true; const label=selExtract.innerHTML; selExtract.textContent='Extraction…';
   try{ download(await buildPdf(list), `${baseName} — extrait (${list.length} page${list.length>1?'s':''}).pdf`); }
-  catch(e){ notify("L'extraction a échoué : "+(e&&e.message||e)+". Réessayez sur une sélection plus restreinte.",{kind:'warn'}); }
+  catch(e){ notify("L'extraction a échoué : "+(e&&e.message||e)+". Réessayez sur une sélection plus restreinte.",{kind:'warn'}); }
   selExtract.disabled=false; selExtract.innerHTML=label;
 });
 
@@ -1609,6 +1628,10 @@ function cardUnder(x,y){ let best=null,bd=Infinity;
   grid.querySelectorAll('.pcard').forEach(el=>{ const b=el.getBoundingClientRect(); const cx=b.left+b.width/2, cy=b.top+b.height/2; const d=(x-cx)**2+(y-cy)**2; if(d<bd){bd=d; best={el,cx};} });
   return best; }
 function renumberCards(){ [...grid.querySelectorAll('.pcard')].forEach((c,i)=>{ const n=c.querySelector('.pnum'); if(n)n.textContent=i+1; }); }
+/* Alt + flèche : les pages données (la sélection, ou la page qui a le focus) reculent ou avancent d'un rang, ensemble */
+function movePagesBy(ids, d){ const set=new Set(ids), moving=pages.filter(p=>set.has(p.id)), rest=pages.filter(p=>!set.has(p.id));
+  const k=pages.findIndex(p=>set.has(p.id)), at=k+d; if(!moving.length||at<0||at>rest.length) return false;
+  pages=[...rest.slice(0,at),...moving,...rest.slice(at)]; return true; }
 function commitOrder(){ const order=[...grid.querySelectorAll('.pcard')].map(c=>+c.dataset.id); const rank=new Map(order.map((id,i)=>[id,i]));
   pages.sort((a,b)=>rank.get(a.id)-rank.get(b.id)); renumberCards(); }
 function reorderTo(targetEl,before){
@@ -1760,9 +1783,9 @@ async function fileToPdf(f, warns){
 function readFailMsg(files){
   const many=files.length>1;
   const noms=files.slice(0,3).map(f=>f.name).join(', ')+(files.length>3?`, et ${files.length-3} autre${files.length-3>1?'s':''}`:'');
-  if(files.every(f=>/\.doc$/i.test(f.name))) return `${noms} : seul le format .docx est pris en charge. Un ancien .doc s'enregistre au format .docx depuis Word ou Pages.`;
-  if(files.every(isWord)) return `${noms} : la conversion a échoué. Exportez le document en PDF depuis Word ou Pages, puis ajoutez-le.`;
-  return `${noms} : ${many?'ces fichiers n\'ont pas pu être lus':'ce fichier n\'a pas pu être lu'}. Formats acceptés : PDF, image (JPEG, PNG, HEIC, WebP), Word (.docx). Un PDF protégé s'ouvre d'abord seul pour être déverrouillé.`;
+  if(files.every(f=>/\.doc$/i.test(f.name))) return `${noms} : seul le format .docx est pris en charge. Un ancien .doc s'enregistre au format .docx depuis Word ou Pages.`;
+  if(files.every(isWord)) return `${noms} : la conversion a échoué. Exportez le document en PDF depuis Word ou Pages, puis ajoutez-le.`;
+  return `${noms} : ${many?'ces fichiers n\'ont pas pu être lus':'ce fichier n\'a pas pu être lu'}. Formats acceptés : PDF, image (JPEG, PNG, HEIC, WebP), Word (.docx). Un PDF protégé s'ouvre d'abord seul pour être déverrouillé.`;
 }
 btnAdd.addEventListener('click',()=>addfile.click());
 /* Ajout en deux temps : les fichiers sont chargés et prévisualisés, l'utilisateur coche
@@ -1893,9 +1916,9 @@ const trimIconUndo='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path 
 let lastTrimSnap=null;
 function setTrimUndoState(on){
   btnTrim.setAttribute('aria-pressed', String(on));
-  btnTrim.title = on ? 'Annuler le rognage automatique' : 'Supprimer les marges';
-  btnTrim.setAttribute('aria-label', btnTrim.title);
-  btnTrim.innerHTML = (on ? trimIconUndo : trimIconDefault) + btnTrim.title;
+  const trimLabel = on ? 'Annuler le rognage automatique' : 'Supprimer les marges';
+  btnTrim.setAttribute('aria-label', trimLabel);
+  btnTrim.innerHTML = (on ? trimIconUndo : trimIconDefault) + trimLabel;
 }
 btnTrim.addEventListener('click',async()=>{
   if(lastTrimSnap){
@@ -1926,7 +1949,7 @@ async function autoTrimPage(pg, padMM){
 let cropList=[], cropPtr=0, cropNorm=null, cropMedia=null, cropDisp={w:0,h:0};
 btnCrop.addEventListener('click',()=>{
   const list=(selected.size?pages.filter(p=>selected.has(p.id)):pages).filter(p=>!p.blank);
-  if(list.length===0){ notify('Aucune page à recadrer. Les pages blanches ne sont pas concernées : sélectionnez une page de contenu.',{kind:'warn'}); return; }
+  if(list.length===0){ notify('Aucune page à recadrer. Les pages blanches ne sont pas concernées : sélectionnez une page de contenu.',{kind:'warn'}); return; }
   cropList=list; cropPtr=0; cropAll.checked=list.length>1 && selected.size>0 ? false : false;
   cropModal.classList.add('show'); loadCropPage();
 });
@@ -1945,7 +1968,7 @@ $('anCrop').addEventListener('click',()=>{
   const sel=anSel>=0 && pg2().annots[anSel];
   if(sel){
     if(sel.type==='image'||sel.type==='clip') startObjCrop(anSel);
-    else notify('Seules les images et les zones copiées se recadrent. Les autres objets se modifient par leurs poignées ; désélectionnez pour recadrer la page.',{kind:'warn'});
+    else notify('Seules les images et les zones copiées se recadrent. Les autres objets se modifient par leurs poignées ; désélectionnez pour recadrer la page.',{kind:'warn'});
     return;
   }
   const list=anListP.filter(p=>!p.blank), cur=pg2();
@@ -2022,7 +2045,7 @@ cropAuto.addEventListener('click',async()=>{
     const padU=(pad*MM)/m.width, padV=(pad*MM)/m.height;
     cropNorm={u0:Math.max(0,bb.u0-padU),u1:Math.min(1,bb.u1+padU),v0:Math.max(0,bb.v0-padV),v1:Math.min(1,bb.v1+padV)};
     drawCropRect();
-  } else notify('Aucun contenu détecté : la page semble vide. Tracez la zone à la main.',{kind:'warn'});
+  } else notify('Aucun contenu détecté : la page semble vide. Tracez la zone à la main.',{kind:'warn'});
   cropAuto.disabled=false;
 });
 cropReset.addEventListener('click',()=>{ cropNorm={u0:0,v0:0,u1:1,v1:1}; drawCropRect(); });
@@ -2281,12 +2304,12 @@ anImgFile.addEventListener('change',async e=>{
   const f=e.target.files[0]; anImgFile.value=''; if(!f) return;
   if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
     try{ await importPdfObject(f); }
-    catch(err){ notify("Ce PDF n'a pas pu être lu : fichier protégé par mot de passe ou invalide.",{kind:'warn'}); anPendingImg=null; }
+    catch(err){ notify("Ce PDF n'a pas pu être lu : fichier protégé par mot de passe ou invalide.",{kind:'warn'}); anPendingImg=null; }
     return;
   }
   try{ anPendingImg=await importImage(f); notify('Image prête. Tracez son emplacement sur la page.'); }
   catch(err){
-    console.error('Import image :', err);
+    console.error('Import image :', err);
     notify("Cette image n'a pas pu être lue ("+(err&&err.message||err)+"). Essayez un fichier JPEG ou PNG.",{kind:'warn'});
     anPendingImg=null;
   }
@@ -2408,7 +2431,7 @@ async function refreshHiRes(){
 }
 function applyView(){
   anStage.style.transform=`translate(${anPanX}px,${anPanY}px) scale(${anZoom})`;
-  anZoomLbl.textContent=Math.round(anZoom*100)+' %';
+  anZoomLbl.textContent=Math.round(anZoom*100)+' %'; anZoomLbl.setAttribute('aria-label',`Zoom ${anZoomLbl.textContent}, ajuster à la fenêtre`);
   anZoomOut.disabled=anZoom<=Z_MIN+0.001; anZoomIn.disabled=anZoom>=Z_MAX-0.001;
 }
 function resetView(){ anZoom=1; anPanX=0; anPanY=0; applyView(); }
@@ -2610,7 +2633,7 @@ anSvg.addEventListener('pointerup',e=>{
         setTool('select'); anSel=ci; renderAnnots();
         /* après le dernier rendu de la fin de geste, sinon l'élément masqué serait aussitôt redessiné */
         requestAnimationFrame(()=>{ const placed=anSvg.querySelector(`image[data-i="${ci}"]`); if(placed) flyFromClip(placed, flyData, flyDeg); });
-        notify('Zone insérée : déplacez-la ou ajustez-la par ses poignées.');
+        notify('Zone insérée : déplacez-la ou ajustez-la par ses poignées.');
       }
     }
     else if(a.type==='imagebox'){
@@ -2755,7 +2778,7 @@ async function applyObjCrop(){
       cv.getContext('2d').drawImage(im, sx,sy,sw,sh, 0,0,sw,sh);
       a.data=/^data:image\/png/.test(a.src)?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',0.92); a.ratio=sw/sh; a.cr=c;
     }
-  }catch(_){ notify("Recadrage impossible : l'image n'a pas pu être relue.",{kind:'warn'}); renderAnnots(); return; }
+  }catch(_){ notify("Recadrage impossible : l'image n'a pas pu être relue.",{kind:'warn'}); renderAnnots(); return; }
   if(a.type==='clip'){
     const b=a.box0, w=b.right-b.left, h=b.top-b.bottom;   // y du PDF vers le haut, y de l'image vers le bas
     a.box={left:b.left+a.cr.x0*w, right:b.left+a.cr.x1*w, top:b.top-a.cr.y0*h, bottom:b.top-a.cr.y1*h};
@@ -2913,26 +2936,26 @@ const HELP=[
  {s:'Naviguer', items:[
   {t:'Changer de page', ic:'pages', d:'Flèches ‹ › en haut, de part et d\'autre du numéro de page, ou touches <kbd>←</kbd> <kbd>→</kbd> du clavier. Pendant une recherche, le sélecteur passe au jaune et les flèches ne parcourent que les pages qui contiennent le mot.', k:'page suivante precedente naviguer feuilleter autre filtre filtrer resultat recherche'},
   {t:'Zoomer', ic:'zoom', d:'Boutons − et + en haut à droite, pincement à deux doigts ou <kbd>Ctrl</kbd> + molette. Toucher le pourcentage remet la page à la taille de l\'écran.', k:'agrandir reduire loupe zoom grossir taille ecran'},
-  {t:'Déplacer la vue', ic:'move', d:'Page agrandie : glissez une zone vide avec l\'outil Sélection, glissez à deux doigts, ou maintenez <kbd>Espace</kbd>.', k:'deplacer panoramique defiler bouger vue main'}]},
+  {t:'Déplacer la vue', ic:'move', d:'Page agrandie : glissez une zone vide avec l\'outil Sélection, glissez à deux doigts, ou maintenez <kbd>Espace</kbd>.', k:'deplacer panoramique defiler bouger vue main'}]},
  {s:'Dessiner et écrire', items:[
   {t:'Stylo', tool:'pen', d:'Tracé libre à main levée. Couleur et épaisseur dans la barre du haut.', k:'dessiner crayon main levee tracer ecrire signer signature'},
-  {t:'Surligneur', tool:'hl', d:'Glissez sur le texte à mettre en évidence. Quatre teintes fluo : jaune, vert, magenta, bleu.', k:'surligner surlignage fluo marqueur stabilo souligner evidence'},
+  {t:'Surligneur', tool:'hl', d:'Glissez sur le texte à mettre en évidence. Quatre teintes fluo : jaune, vert, magenta, bleu.', k:'surligner surlignage fluo marqueur stabilo souligner evidence'},
   {t:'Formes', tool:'shape', d:'Choisissez rectangle, ellipse, flèche ou trait dans la barre du haut, puis glissez sur la page.', k:'forme rectangle carre cadre cercle rond ellipse fleche trait ligne entourer'},
   {t:'Texte', tool:'text', d:'Touchez la page et tapez. Police, taille, gras et italique dans la barre du haut. <kbd>Entrée</kbd> valide, <kbd>Maj</kbd> + <kbd>Entrée</kbd> passe à la ligne. Double-clic, ou double appui au doigt, sur un texte pour le modifier, quel que soit l\'outil.', k:'ecrire taper saisie texte police typo gras italique taille commentaire note legende'},
-  {t:'Image ou PDF', tool:'image', d:'Choisissez un fichier, puis tracez son emplacement. Une page de PDF reste vectorielle ; s\'il en compte plusieurs, choisissez laquelle.', k:'image photo logo signature tampon importer inserer insertion ajouter pdf fichier'},
-  {t:'Copier une zone', tool:'clip', d:'Icône vide : tracez la zone à copier, elle se loge dans l\'icône. Icône pleine : le pointeur porte la miniature de la zone. Un clic la pose à sa taille, son coin haut gauche au point cliqué ; un tracé la pose dans le cadre. Sur cette page ou une autre, dans l\'orientation qu\'elle avait à l\'écran. Reste vectoriel.', k:'copier copie coller collage dupliquer extrait cartouche reproduire zone presse papier pointeur curseur clic taille'},
-  {t:'Masque', tool:'redact', d:'Cache définitivement une zone, en blanc par défaut ou en noir. Le contenu masqué est réellement supprimé à l\'enregistrement. Le masque reste toujours dessous : un texte ou un tracé posé ensuite passe dessus.', k:'masquer masquage cacher caviarder rediger redaction effacer anonymiser blanc noir supprimer contenu confidentiel'},
-  {t:'Recadrer', tool:'crop', d:'Sans sélection : recadre la page. Avec une image ou une zone copiée sélectionnée : recadre l\'objet, sans perte, <kbd>Entrée</kbd> pour valider.', k:'recadrer recadrage rogner couper crop cadre marges decouper'}]},
+  {t:'Image ou PDF', tool:'image', d:'Choisissez un fichier, puis tracez son emplacement. Une page de PDF reste vectorielle ; s\'il en compte plusieurs, choisissez laquelle.', k:'image photo logo signature tampon importer inserer insertion ajouter pdf fichier'},
+  {t:'Copier une zone', tool:'clip', d:'Icône vide : tracez la zone à copier, elle se loge dans l\'icône. Icône pleine : le pointeur porte la miniature de la zone. Un clic la pose à sa taille, son coin haut gauche au point cliqué ; un tracé la pose dans le cadre. Sur cette page ou une autre, dans l\'orientation qu\'elle avait à l\'écran. Reste vectoriel.', k:'copier copie coller collage dupliquer extrait cartouche reproduire zone presse papier pointeur curseur clic taille'},
+  {t:'Masque', tool:'redact', d:'Cache définitivement une zone, en blanc par défaut ou en noir. Le contenu masqué est réellement supprimé à l\'enregistrement. Le masque reste toujours dessous : un texte ou un tracé posé ensuite passe dessus.', k:'masquer masquage cacher caviarder rediger redaction effacer anonymiser blanc noir supprimer contenu confidentiel'},
+  {t:'Recadrer', tool:'crop', d:'Sans sélection : recadre la page. Avec une image ou une zone copiée sélectionnée : recadre l\'objet, sans perte, <kbd>Entrée</kbd> pour valider.', k:'recadrer recadrage rogner couper crop cadre marges decouper'}]},
  {s:'Modifier un objet', items:[
   {t:'Sélectionner', tool:'select', d:'Touchez un objet, quel que soit l\'outil actif. Un appui hors de la page revient à la sélection.', k:'selectionner selection choisir cliquer toucher objet'},
   {t:'Déplacer un objet', ic:'drag', d:'Sélectionnez-le, puis glissez-le.', k:'deplacer deplacement bouger glisser objet positionner'},
-  {t:'Redimensionner, déformer', ic:'resize', d:'Tirez les poignées. Coins d\'une image : proportions gardées. Coins d\'un texte : taille du texte. Flèche : une poignée à chaque bout.', k:'redimensionner redimensionnement taille agrandir reduire poignees etirer deformer'},
+  {t:'Redimensionner, déformer', ic:'resize', d:'Tirez les poignées. Coins d\'une image : proportions gardées. Coins d\'un texte : taille du texte. Flèche : une poignée à chaque bout.', k:'redimensionner redimensionnement taille agrandir reduire poignees etirer deformer'},
   {t:'Couleur, épaisseur', ic:'color', d:'Sélectionnez l\'objet, puis choisissez dans la barre du haut.', k:'couleur epaisseur trait changer rouge noir bleu'},
   {t:'Supprimer', ic:'trash', d:'Sélectionnez l\'objet, puis la corbeille rouge en haut ou touche <kbd>Suppr</kbd>.', k:'supprimer suppression effacer enlever retirer objet'},
   {t:'Annuler, rétablir', ic:'undo', d:'Flèche Annuler en haut ou <kbd>Ctrl</kbd> + <kbd>Z</kbd> : défait la dernière modification de la page, tracé, déplacement, taille, couleur, recadrage ou suppression. La flèche voisine, ou <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>Z</kbd>, la rétablit.', k:'annuler annulation retour arriere defaire undo erreur retablir refaire redo historique'}]},
  {s:'Chercher et terminer', items:[
-  {t:'Rechercher un mot', ic:'search', d:'Champ Rechercher : sur la grille, les pages qui contiennent le mot ressortent en jaune avec leur nombre d\'occurrences, les autres s\'estompent, et elles se sélectionnent : le bouton Éditer n\'ouvre qu\'elles. Vider le champ rend la sélection d\'avant. Dans l\'éditeur, chaque occurrence est surlignée sur la page ; <kbd>Entrée</kbd> dans le champ mène à la suivante, d\'une page à l\'autre, <kbd>Maj</kbd> + <kbd>Entrée</kbd> à la précédente.', k:'rechercher chercher trouver mot texte filtre filtrer selectionner selection occurrence suivante precedente'},
-  {t:'Terminer', ic:'check', d:'Bouton Terminé : retour aux pages. Rien n\'est écrit dans le fichier avant « Enregistrer le PDF ».', k:'terminer quitter fermer sortir enregistrer enregistrement sauvegarder exporter export'},
+  {t:'Rechercher un mot', ic:'search', d:'Champ Rechercher : sur la grille, les pages qui contiennent le mot ressortent en jaune avec leur nombre d\'occurrences, les autres s\'estompent, et elles se sélectionnent : le bouton Éditer n\'ouvre qu\'elles. Vider le champ rend la sélection d\'avant. Dans l\'éditeur, chaque occurrence est surlignée sur la page ; <kbd>Entrée</kbd> dans le champ mène à la suivante, d\'une page à l\'autre, <kbd>Maj</kbd> + <kbd>Entrée</kbd> à la précédente.', k:'rechercher chercher trouver mot texte filtre filtrer selectionner selection occurrence suivante precedente'},
+  {t:'Terminer', ic:'check', d:'Bouton Terminé : retour aux pages. Rien n\'est écrit dans le fichier avant « Enregistrer le PDF ».', k:'terminer quitter fermer sortir enregistrer enregistrement sauvegarder exporter export'},
   {t:'Raccourcis', ic:'keys', d:'<kbd>?</kbd> ce mode d\'emploi · <kbd>Échap</kbd> fermer ou annuler · <kbd>Suppr</kbd> supprimer · <kbd>Ctrl</kbd> + <kbd>Z</kbd> annuler · <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>Z</kbd> rétablir · <kbd>Ctrl</kbd> + <kbd>P</kbd> imprimer · <kbd>←</kbd> <kbd>→</kbd> page précédente ou suivante · <kbd>Entrée</kbd> dans Rechercher, occurrence suivante · <kbd>Espace</kbd> maintenu, déplacer la vue.', k:'raccourcis clavier touches'}]}
 ];
 const HELP_IC={
@@ -3000,7 +3023,7 @@ function renderHelp(){
   if(helpPinned){ list.appendChild(card(helpPinned)); return; }
   const r=helpSearch(q);
   if(!r){ for(const g of HELP){ sec(g.s); g.items.forEach(x=>list.appendChild(card(HELP_IDX.find(y=>y.t===x.t)))); } return; }
-  if(!r.list.length){ const e=document.createElement('div'); e.className='ahelp-empty'; e.textContent='Aucune fonction ne correspond. Essayez « surligner », « copier », « masquer » ou « recadrer ».'; list.appendChild(e); return; }
+  if(!r.list.length){ const e=document.createElement('div'); e.className='ahelp-empty'; e.textContent='Aucune fonction ne correspond. Essayez « surligner », « copier », « masquer » ou « recadrer ».'; list.appendChild(e); return; }
   if(r.near) sec('Résultats approchants');
   r.list.forEach(it=>list.appendChild(card(it)));
 }
@@ -3027,7 +3050,7 @@ $('anHelpIn').addEventListener('keydown',e=>{
    Tout se mesure en pixels du rendu (s pixels par point), puis s'écrit en points. */
 const PdfToWord=(()=>{
   const JSZIP="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
-  const loadZip=()=>window.JSZip?Promise.resolve():new Promise((res,rej)=>{ const el=document.createElement('script'); el.src=JSZIP;
+  const loadZip=()=>window.JSZip?Promise.resolve():new Promise((res,rej)=>{ const el=document.createElement('script'); el.crossOrigin='anonymous'; el.src=JSZIP;
     el.onload=res; el.onerror=()=>rej(new Error('composant Word introuvable, vérifiez la connexion')); document.head.appendChild(el); });
   const med=a=>{ if(!a.length) return 0; const b=[...a].sort((x,y)=>x-y), m=b.length>>1; return b.length%2?b[m]:(b[m-1]+b[m])/2; };
   const DPI=220, MAXPX=3000, SLACK=4;   // marge de sécurité (pt) : Word compose parfois un peu plus large
@@ -3702,7 +3725,7 @@ const WordConvert=(()=>{
   const DEPS=["https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
               "https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js",   // lit window.JSZip à son chargement : ordre impératif
               "https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"];
-  const loadScript=src=>new Promise((res,rej)=>{ const el=document.createElement('script'); el.src=src; el.onload=res; el.onerror=()=>rej(new Error('composant introuvable, vérifiez la connexion')); document.head.appendChild(el); });
+  const loadScript=src=>new Promise((res,rej)=>{ const el=document.createElement('script'); el.crossOrigin='anonymous'; el.src=src; el.onload=res; el.onerror=()=>rej(new Error('composant introuvable, vérifiez la connexion')); document.head.appendChild(el); });
   async function ensureDeps(){ for(const d of DEPS){ const g=d.includes('jszip')?'JSZip':d.includes('docx-preview')?'docx':'fontkit'; if(!window[g]) await loadScript(d); } }
   const {PDFDocument, rgb}=window.PDFLib;
 /* ---------- polices ---------- */
@@ -3721,7 +3744,7 @@ function twinOf(name){
 const fontUrl=(pkg,w,st)=>`https://cdn.jsdelivr.net/npm/@fontsource/${pkg}@5.3.0/files/${pkg}-latin-${w}-${st}.woff`;
 const byteCache=new Map();
 async function fetchBytes(url){
-  if(!byteCache.has(url)) byteCache.set(url, fetch(url).then(r=>{ if(!r.ok) throw new Error('police introuvable : '+url); return r.arrayBuffer(); }));
+  if(!byteCache.has(url)) byteCache.set(url, fetch(url).then(r=>{ if(!r.ok) throw new Error('police introuvable : '+url); return r.arrayBuffer(); }));
   return byteCache.get(url);
 }
 /* Chaque famille du document est redéclarée vers son jumeau : le navigateur compose avec
@@ -3937,10 +3960,10 @@ async function writePdf(sections, report){
       const bytes=await writePdf(sections,report);
       const warnings=[];
       const over=report.fill.filter(f=>f>1.001).length;
-      if(over) warnings.push(`${over} page${over>1?'s débordent':' déborde'} : du contenu peut manquer en bas de page.`);
+      if(over) warnings.push(`${over} page${over>1?'s débordent':' déborde'} : du contenu peut manquer en bas de page.`);
       if(info.pagesWord && info.pagesWord!==sections.length) warnings.push(`${sections.length} page${sections.length>1?'s':''} obtenue${sections.length>1?'s':''}, contre ${info.pagesWord} dans Word.`);
       const approx=info.families.filter(f=>!twinOf(f).exact);
-      if(approx.length) warnings.push(`Police${approx.length>1?'s':''} remplacée${approx.length>1?'s':''} approximativement : ${approx.join(', ')}.`);
+      if(approx.length) warnings.push(`Police${approx.length>1?'s':''} remplacée${approx.length>1?'s':''} approximativement : ${approx.join(', ')}.`);
       for(const [n,l] of info.unsupported) warnings.push(`${n} ${l}.`);
       return {bytes, pages:sections.length, warnings};
     } finally { host.innerHTML=''; }          // libère la composition hors écran
@@ -3991,8 +4014,8 @@ async function buildPdf(list){
 btnExport.addEventListener('click',async()=>{
   if(pages.length===0)return;
   btnExport.disabled=true; const label=btnExport.innerHTML; btnExport.innerHTML='<span class="spin"></span>Enregistrement…';
-  try{ download(await buildPdf(pages), baseName+' — édité.pdf'); }
-  catch(e){ notify("L'enregistrement a échoué : "+(e&&e.message||e)+". Extrayez une sélection réduite (Modifier › Extraire la sélection) pour identifier la page en cause.",{kind:'warn'}); }
+  try{ download(await buildPdf(pages), baseName+' — édité.pdf'); savedSig=printSig(); }
+  catch(e){ notify("L'enregistrement a échoué : "+(e&&e.message||e)+". Extrayez une sélection réduite (Modifier › Extraire la sélection) pour identifier la page en cause.",{kind:'warn'}); }
   btnExport.disabled=false; btnExport.innerHTML=label;
 });
 
@@ -4010,7 +4033,7 @@ let ocrLang='fra';
 /* une seule fenêtre pour la reconnaissance et pour PDF en Word : même choix de langue, même progression */
 let ocrMode='ocr';
 const OCR_TEXT={ocr:{t:'Reconnaissance de texte (OCR)', go:'Lancer la reconnaissance', d:$('ocrDesc').textContent},
-  word:{t:'PDF en Word', go:'Convertir en Word', d:"Recompose les pages sélectionnées, ou tout le document, en document Word modifiable : paragraphes, polices, tailles, gras, alignements et retraits, tableaux avec leurs filets, trames et cellules fusionnées, logos et images à leur place. Les pages numérisées passent d'abord par la reconnaissance, dans la langue choisie ; leur texte est en Arial."}};
+  word:{t:'PDF en Word', go:'Convertir en Word', d:"Recompose les pages sélectionnées, ou tout le document, en document Word modifiable : paragraphes, polices, tailles, gras, alignements et retraits, tableaux avec leurs filets, trames et cellules fusionnées, logos et images à leur place. Les pages numérisées passent d'abord par la reconnaissance, dans la langue choisie ; leur texte est en Arial."}};
 function openOcr(mode){ if(pages.length===0) return; ocrMode=mode; const T=OCR_TEXT[mode];
   $('ocrTitle').textContent=T.t; ocrModal.setAttribute('aria-label',T.t); $('ocrDesc').textContent=T.d; ocrGo.textContent=T.go;
   ocrProgress.hidden=true; ocrModal.classList.add('show'); }
@@ -4027,14 +4050,14 @@ ocrGo.addEventListener('click', async()=>{
   if(targets.length===0){ notify('Les pages blanches ne peuvent pas être reconnues. Sélectionnez une page de contenu.',{kind:'warn'}); return; }
   ocrGo.disabled=true; ocrSeg.querySelectorAll('button').forEach(b=>b.disabled=true);
   hideNotice();   // un échec précédent ne reste pas affiché pendant le nouvel essai
-  ocrProgress.hidden=false; ocrBar.style.width='0%'; ocrStatus.textContent='Préparation du moteur…';
+  ocrProgress.hidden=false; ocrBar.style.transform='scaleX(0)'; ocrStatus.textContent='Préparation du moteur…';
   let worker=null;
   try{
     const {createWorker}=await loadTesseract();
-    worker=await createWorker(ocrLang, 1, { logger:m=>{ if(m.status==='recognizing text') ocrBar.style.width=Math.round((m.progress||0)*100)+'%'; } });
+    worker=await createWorker(ocrLang, 1, { logger:m=>{ if(m.status==='recognizing text') ocrBar.style.transform=`scaleX(${m.progress||0})`; } });
     for(let i=0;i<targets.length;i++){
       const pg=targets[i];
-      ocrStatus.textContent=`Page ${i+1}/${targets.length}…`; ocrBar.style.width='0%';
+      ocrStatus.textContent=`Page ${i+1}/${targets.length}…`; ocrBar.style.transform='scaleX(0)';
       const longSidePt=Math.max(pg.mediaBox.width,pg.mediaBox.height);
       const long=Math.max(1200, Math.min(3000, Math.round(longSidePt/72*220)));
       const {jsdoc}=sources.get(pg.srcId);
@@ -4045,8 +4068,8 @@ ocrGo.addEventListener('click', async()=>{
       pg.ocr = words.length ? {words, lang:ocrLang} : null;
       refreshCard(pg.id);
     }
-    ocrStatus.textContent='Terminé.'; ocrBar.style.width='100%';
-  }catch(e){ notify("La reconnaissance a échoué : "+(e&&e.message||e)+". Le moteur se télécharge au premier usage : vérifiez la connexion.",{kind:'warn'}); }
+    ocrStatus.textContent='Terminé.'; ocrBar.style.transform='scaleX(1)';
+  }catch(e){ notify("La reconnaissance a échoué : "+(e&&e.message||e)+". Le moteur se télécharge au premier usage : vérifiez la connexion.",{kind:'warn'}); }
   finally{ if(worker) await worker.terminate(); }
   ocrGo.disabled=false; ocrSeg.querySelectorAll('button').forEach(b=>b.disabled=false);
   setTimeout(()=>{ ocrModal.classList.remove('show'); ocrProgress.hidden=true; }, 600);
@@ -4055,13 +4078,13 @@ async function pdfToWord(){
   const list=targetPages().filter(p=>!p.blank);
   if(!list.length){ notify('Les pages blanches ne se convertissent pas. Sélectionnez une page de contenu.',{kind:'warn'}); return; }
   ocrGo.disabled=true; ocrSeg.querySelectorAll('button').forEach(b=>b.disabled=true); hideNotice();
-  ocrProgress.hidden=false; ocrBar.style.width='0%'; ocrStatus.textContent='Préparation…';
+  ocrProgress.hidden=false; ocrBar.style.transform='scaleX(0)'; ocrStatus.textContent='Préparation…';
   let ok=false;
   try{
-    const bytes=await PdfToWord.convert(list, ocrLang, (i,n,t)=>{ ocrBar.style.width=Math.round(i/n*100)+'%'; ocrStatus.textContent=i<n?`Page ${i+1}/${n} : ${t}`:t.charAt(0).toUpperCase()+t.slice(1); });
-    ocrBar.style.width='100%'; ocrStatus.textContent='Terminé.';
+    const bytes=await PdfToWord.convert(list, ocrLang, (i,n,t)=>{ ocrBar.style.transform=`scaleX(${i/n})`; ocrStatus.textContent=i<n?`Page ${i+1}/${n} : ${t}`:t.charAt(0).toUpperCase()+t.slice(1); });
+    ocrBar.style.transform='scaleX(1)'; ocrStatus.textContent='Terminé.';
     download(bytes, baseName+'.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); ok=true;
-  }catch(e){ notify("La conversion en Word a échoué : "+(e&&e.message||e)+". Les composants se téléchargent au premier usage : vérifiez la connexion, ou convertissez une sélection plus réduite.",{kind:'warn'}); }
+  }catch(e){ notify("La conversion en Word a échoué : "+(e&&e.message||e)+". Les composants se téléchargent au premier usage : vérifiez la connexion, ou convertissez une sélection plus réduite.",{kind:'warn'}); }
   ocrGo.disabled=false; ocrSeg.querySelectorAll('button').forEach(b=>b.disabled=false);
   if(ok) setTimeout(()=>{ ocrModal.classList.remove('show'); ocrProgress.hidden=true; }, 600);
 }
@@ -4079,7 +4102,7 @@ cpSeg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ cpK
 cpGo.addEventListener('click',async()=>{
   cpGo.disabled=true; const label=cpGo.textContent; cpGo.textContent='Compression…';
   try{ await runCompress(cpKey); compressModal.classList.remove('show'); }
-  catch(e){ notify('La compression a échoué : '+(e&&e.message||e)+'. Réessayez avec un préréglage plus léger.',{kind:'warn'}); }
+  catch(e){ notify('La compression a échoué : '+(e&&e.message||e)+'. Réessayez avec un préréglage plus léger.',{kind:'warn'}); }
   cpGo.disabled=false; cpGo.textContent=label;
 });
 async function runCompress(key){
@@ -4296,6 +4319,7 @@ addEventListener('scroll',hideTip,true); addEventListener('resize',hideTip);
 const themeBtn=$('themeBtn');
 function setTheme(dark){
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#09090B' : '#FAFAFA');
   themeBtn.setAttribute('aria-pressed', String(dark));
   const lbl = dark ? 'Repasser en mode clair' : 'Passer en mode nuit';
   themeBtn.setAttribute('aria-label', lbl);
@@ -4317,6 +4341,10 @@ const printSheet=$('printSheet'), btnPrint=$('btnPrint');
 const PRINT_PX=3000;   // grand côté d'une page : environ 260 dpi sur A4, 180 sur A3
 const IOS=/iP(hone|ad|od)/.test(navigator.platform)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let prSeq=0, prSig=null, prBusy=false, prUrls=[];
+/* travail en mémoire seulement : quitter l'onglet avec des modifications non enregistrées demande confirmation
+   (le navigateur affiche sa propre boîte ; Safari d'iPad et d'iPhone l'ignore) */
+let savedSig=null;
+addEventListener('beforeunload',e=>{ if(shell.dataset.loaded==='1'&&pages.length&&printSig()!==savedSig){ e.preventDefault(); e.returnValue=''; } });
 function printSig(){ return JSON.stringify(pages.map(p=>[p.id,p.srcId,p.srcIndex,p.rotation,p.crop,p.blank,p.annots])); }
 function clearPrint(){ prSeq++; prSig=null; printSheet.innerHTML=''; prUrls.forEach(u=>URL.revokeObjectURL(u)); prUrls=[]; document.body.classList.remove('printing'); }
 function launchPrint(){ document.body.classList.add('printing'); window.print(); }
@@ -4345,7 +4373,7 @@ async function preparePrint(sig){
     if(token!==prSeq) return false;
     prSig=sig; return true;
   }catch(err){
-    console.error('Impression :',err);
+    console.error('Impression :',err);
     if(token===prSeq) notify("L'impression n'a pas pu être préparée ("+(err&&err.message||err)+"). Enregistrez le PDF, puis imprimez-le depuis votre lecteur de PDF.",{kind:'warn'});
     return false;
   }finally{ if(doc) doc.destroy(); btnPrint.disabled=false; btnPrint.innerHTML=label; }

@@ -40,7 +40,7 @@ L'orientation du document d'origine est respectée partout, vignettes comme édi
 
 Ouvrir `atelier-pdf.html` dans un navigateur, ou passer par le lien ci-dessus, puis choisir ou déposer un PDF, une image ou un document Word : l'image et le document Word sont d'abord convertis en PDF. Conçu pour PC, iPad et iPhone, avec prise en charge du tactile et du stylet.
 
-**Grille des pages.** La barre d'outils regroupe le menu Modifier (ajout, extraction, recadrage, marges, déverrouillage), le bouton Éditer, qui ouvre l'éditeur, le menu Convertir (reconnaissance de texte, Word en PDF, PDF en Word), un champ de recherche, puis Imprimer, Compresser et Enregistrer le PDF. Les rotations et la suppression vivent dans la barre de sélection, au-dessus des vignettes, puisqu'elles portent sur les pages choisies. Au téléphone, les menus s'ouvrent en feuille basse.
+**Grille des pages.** La barre d'outils regroupe le menu Modifier (ajout, extraction, recadrage, marges, déverrouillage), le bouton Éditer, qui ouvre l'éditeur, le menu Convertir (reconnaissance de texte, Word en PDF, PDF en Word), un champ de recherche, puis Imprimer, Compresser et Enregistrer le PDF. Les rotations et la suppression vivent dans la barre de sélection, au-dessus des vignettes, puisqu'elles portent sur les pages choisies. Les pages se réordonnent au glisser, ou au clavier avec Alt + ← et → sur la sélection. Quitter l'onglet avec des modifications non enregistrées demande confirmation (sauf Safari d'iPad et d'iPhone, qui l'ignore). Au téléphone, les menus s'ouvrent en feuille basse.
 
 **Éditeur.** Double-clic sur une vignette, ou bouton Éditer. Plein écran, en trois bandes : l'en-tête (pages, puis en icônes Annuler, Rétablir, Supprimer et mode d'emploi, puis Terminé), une barre de propriétés qui ne montre que ce dont l'outil ou l'objet sélectionné a besoin (couleurs, formes, options de texte, épaisseur), avec la recherche et le zoom, puis la table de travail avec sa palette d'outils : sélection, recadrage, stylo, surligneur, forme, texte, image, copie de zone, masque. Chaque outil affiche son nom au survol.
 
@@ -74,6 +74,7 @@ Le bouton ? de l'éditeur, ou la touche ?, ouvre un mode d'emploi interrogeable,
 | `atelier-pdf.html` | L'application entière : HTML, CSS et JS en ligne |
 | `index.html` | Redirection, pour GitHub Pages |
 | `sw.js` | Fonctionnement hors ligne depuis l'adresse publiée |
+| `manifest.json`, `icons/` | Installation comme application : barre d'adresse de Chrome ou Edge sur PC, Partager › « Sur l'écran d'accueil » sur iPad et iPhone |
 | `docx-labo.html` | Laboratoire de la conversion Word : mesure la fidélité d'une conversion |
 | `MODE-EMPLOI.md` | Mode d'emploi de l'éditeur |
 | `CHANGELOG.md` | Historique des versions |
@@ -86,7 +87,7 @@ Chargées par CDN à l'exécution, pas de build :
 
 - [pdf-lib](https://pdf-lib.js.org/) 1.17.1, mutation des pages et dessin vectoriel
 - [pdf.js](https://mozilla.github.io/pdf.js/) 3.11.174, rendu des pages en canvas
-- [qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm), déverrouillage, chargé à la demande
+- [qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) 0.3.1, déverrouillage, chargé à la demande
 - [tesseract.js](https://tesseract.projectnaptha.com/) 5, OCR, chargé au premier usage
 - [docx-preview](https://github.com/VolodymyrBaydalka/docxjs) 0.4.1 et [JSZip](https://stuk.github.io/jszip/) 3.10.1, lecture et composition des fichiers Word, chargés au premier usage
 - [@pdf-lib/fontkit](https://github.com/Hopding/fontkit) 1.1.1, intégration des polices dans le PDF converti
