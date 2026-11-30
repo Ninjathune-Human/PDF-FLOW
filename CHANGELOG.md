@@ -1,5 +1,21 @@
 # Journal des évolutions
 
+## 30 novembre 2026
+
+### Installation et hors ligne
+
+- L'outil s'installe comme une application : sur PC depuis la barre d'adresse de Chrome ou Edge, sur iPad et iPhone par Partager › « Sur l'écran d'accueil ». Manifeste, icônes (carré d'encre et feuille au trait, la marque de la bannière) et couleur de barre, qui suit le mode clair ou sombre.
+- Le cache hors ligne s'appelle désormais `atelier-pdf::v3` et ne supprime que ses propres anciennes versions : les autres apps publiées sur la même adresse gardent les leurs. L'ancien cache `atelier-pdf-v2` est retiré à la mise à jour.
+- qpdf-wasm (déverrouillage) est figé en version 0.3.1 : une nouvelle version publiée ne peut plus se mêler à l'ancienne gardée hors ligne. Les scripts du CDN sont chargés en mode CORS, ce qui évite à Chrome de compter chacun environ 7 Mo dans le quota de stockage, et le service worker ne garde que ce qui vient de `cdn.jsdelivr.net`.
+
+### Interface
+
+- Quitter l'onglet avec des modifications non enregistrées demande confirmation (PC ; Safari d'iPad et d'iPhone ignore cette demande).
+- Les pages se déplacent au clavier : Alt + ← ou → sur la sélection, ou sur la page qui a le focus. Chaque vignette est annoncée « Page n » aux lecteurs d'écran.
+- L'animation d'accueil s'arrête après trois boucles et pose l'éventail en fondu.
+- Typographie française dans toute l'interface : espaces insécables avant « : ; ! ? % » et dans les guillemets, tailles de fichier écrites « 1,5 Mo ».
+- Divers : textes indicatifs terminés par « … », zone de saisie du texte d'annotation et bouton de zoom nommés, plus d'infobulle système en double sur Ajouter des pages et Supprimer les marges, anneau de focus du curseur visible sous Firefox, barre de progression animée sans recalcul de mise en page, pas de délai au double appui sur les commandes, défilement des fenêtres qui ne déborde plus sur la page.
+
 ## 27 novembre 2026
 
 ### PDF en Word (bêta)

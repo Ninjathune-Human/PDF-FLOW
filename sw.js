@@ -1,12 +1,19 @@
 /* Atelier PDF : fonctionnement hors ligne, depuis l'adresse publiée.
    L'application et ses bibliothèques sont gardées après le premier chargement.
    - Application (même origine) : réseau d'abord, pour recevoir les mises à jour dès qu'on est en ligne ; cache sinon.
-   - Bibliothèques (CDN, versions figées) : cache d'abord ; à défaut, réseau, puis mise en cache.
+   - Bibliothèques (cdn.jsdelivr.net, versions figées) : cache d'abord ; à défaut, réseau, puis mise en cache.
      Les modules chargés à la demande (OCR, déverrouillage, Word) rejoignent le cache à leur premier usage.
-   Changer CACHE à chaque changement de liste ou de versions de bibliothèques. */
-const CACHE = 'atelier-pdf-v2';
+   Toutes les apps du compte partagent l'origine ninjathune-human.github.io, donc le même stockage de caches :
+   le nom porte le préfixe de l'app suivi de « :: », et seuls les anciens caches de cette app sont supprimés.
+   Changer VERSION à chaque changement de liste ou de versions de bibliothèques. */
+const APP = 'atelier-pdf';
+const VERSION = 'v3';
+const CACHE = `${APP}::${VERSION}`;
+const OLD = ['atelier-pdf-v1', 'atelier-pdf-v2'];   // noms d'avant le préfixe « :: »
+const CDN = 'cdn.jsdelivr.net';
 const CORE = [
-  './', './index.html', './atelier-pdf.html',
+  './', './index.html', './atelier-pdf.html', './manifest.json',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
   'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
   'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
@@ -20,7 +27,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('atelier-pdf-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => (k.startsWith(`${APP}::`) && k !== CACHE) || OLD.includes(k)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -39,6 +46,6 @@ self.addEventListener('fetch', e => {
         || (req.mode === 'navigate' ? caches.match('./atelier-pdf.html') : Response.error()))));
     return;
   }
-  if (url.protocol !== 'https:') return;
+  if (url.hostname !== CDN) return;   // le reste passe au réseau, sans cache
   e.respondWith(caches.match(req, { ignoreVary: true }).then(hit => hit || fetch(req).then(res => keep(req, res))));
 });
