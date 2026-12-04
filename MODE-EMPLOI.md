@@ -19,7 +19,7 @@ Version simplifiée, identique au panneau « Mode d'emploi » de l'éditeur 
 
 **Formes** — Choisissez rectangle, ellipse, flèche ou trait dans la barre du haut, puis glissez sur la page.
 
-**Texte** — Touchez la page et tapez. Police, taille, gras et italique dans la barre du haut. `Entrée` valide, `Maj` + `Entrée` passe à la ligne. Double-clic, ou double appui au doigt, sur un texte pour le modifier, quel que soit l'outil.
+**Texte** — Touchez la page et tapez. Police, taille, gras et italique dans la barre du haut. Helvetica, Times et Courier sont les polices de base du PDF ; Aptos, Arial, Arial Narrow, Calibri, Times New Roman et Verdana sont intégrées au fichier : l'originale quand l'ordinateur la fournit (Chrome et Edge, après accord), sinon une police libre équivalente, nommée en gris dans la liste. `Entrée` valide, `Maj` + `Entrée` passe à la ligne. Double-clic, ou double appui au doigt, sur un texte pour le modifier, quel que soit l'outil.
 
 **Image ou PDF** — Choisissez un fichier, puis tracez son emplacement. Une page de PDF reste vectorielle ; s'il en compte plusieurs, choisissez laquelle.
 
@@ -38,7 +38,9 @@ Version simplifiée, identique au panneau « Mode d'emploi » de l'éditeur 
 
 **Redimensionner, déformer** — Tirez les poignées. Coins d'une image : proportions gardées. Coins d'un texte : taille du texte. Flèche : une poignée à chaque bout.
 
-**Couleur, épaisseur** — Sélectionnez l'objet, puis choisissez dans la barre du haut.
+**Couleur, épaisseur** — Sélectionnez l'objet, puis choisissez dans la barre du haut. Une couleur choisie pendant la saisie d'un texte vaut pour ce texte.
+
+**Pipette** — À côté des couleurs : touchez la pipette, puis l'endroit de la page dont vous voulez la couleur. La loupe montre le point visé ; au doigt, elle se tient au-dessus du doigt, et le relâcher prélève. La couleur va au texte en cours de saisie ou à l'objet sélectionné, sinon au prochain tracé, et garde sa pastille à côté de la pipette. `Échap` annule.
 
 **Supprimer** — Sélectionnez l'objet, puis la corbeille rouge en haut ou touche `Suppr`.
 

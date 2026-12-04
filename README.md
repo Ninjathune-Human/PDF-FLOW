@@ -22,6 +22,8 @@ Application : https://ninjathune-human.github.io/PDF-FLOW/
 | Pivoter | ±90°, par page ou par lot, depuis la barre de sélection |
 | Supprimer les marges | Détection du contenu, marge conservée réglable, annulation à bascule |
 | Éditer | Stylo, surligneur fluo (jaune, vert, magenta, bleu), formes (rectangle, ellipse, flèche, trait), texte avec police, taille, gras et italique, image ou page de PDF (vectorielle, choix de la page si le fichier en compte plusieurs). Un appui sélectionne un objet quel que soit l'outil ; ses poignées le déforment. Vectoriel à l'enregistrement |
+| Polices du texte | Helvetica, Times et Courier, polices de base du PDF ; Aptos, Arial, Arial Narrow, Calibri, Times New Roman et Verdana, intégrées au fichier. Dans Chrome et Edge sur ordinateur, après accord, la police du poste est employée telle quelle ; ailleurs, une police libre la remplace, la même à l'écran et dans le PDF, nommée en gris dans la liste : Arimo, Liberation Sans Narrow, Carlito et Tinos, aux chasses de l'original, DejaVu Sans et Source Sans 3, d'allure voisine de Verdana et d'Aptos |
+| Pipette | À côté des couleurs. Reprend une couleur de la page, loupe à l'appui (au doigt, au-dessus du doigt), pour le texte en cours de saisie, l'objet sélectionné ou le prochain tracé ; la couleur prélevée garde sa pastille dans le nuancier |
 | Copier une zone | L'icône de l'outil sert de presse-papiers. Vide, le tracé copie la zone, qui file se loger dans l'icône ; pleine, le pointeur porte la miniature de la zone ; un clic la pose à sa taille, coin haut gauche au point cliqué, un tracé la pose dans le cadre, sur la même page ou une autre, puis l'icône se vide. Vectoriel, sans perte. Une fois posée, elle se déplace, se redimensionne et se recadre comme une image |
 | Masque | Blanc par défaut, ou noir. Suppression réellement destructive : la zone est peinte au niveau du pixel avant réencodage. Le masque reste sur la couche la plus basse : un texte posé ensuite s'écrit dessus |
 | OCR | Menu Convertir. Français, anglais ou les deux. Couche de texte invisible calée sur les mots détectés |
@@ -55,7 +57,7 @@ Le bouton ? de l'éditeur, ou la touche ?, ouvre un mode d'emploi interrogeable,
 | Suppr, ou Retour arrière | Grille : supprime les pages sélectionnées, annulable. Éditeur : supprime l'objet sélectionné |
 | Ctrl ou Cmd + Z | Éditeur : défait la dernière modification de la page (tracé, déplacement, taille, couleur, recadrage, suppression) |
 | Ctrl ou Cmd + Maj + Z, Ctrl + Y | Éditeur : rétablit ce qui vient d'être défait |
-| Échap | Ferme la fenêtre ouverte, vide le champ de recherche, ou annule le recadrage d'un objet |
+| Échap | Ferme la fenêtre ouverte, vide le champ de recherche, annule le recadrage d'un objet ou la pipette |
 | Entrée | Valide le texte saisi ou le recadrage d'un objet. Dans le champ Rechercher de l'éditeur : occurrence suivante, d'une page à l'autre |
 | Maj + Entrée | Champ Rechercher de l'éditeur : occurrence précédente |
 | ← →, Page précédente, Page suivante | Éditeur : change de page ; pendant une recherche, seulement parmi les pages trouvées |
@@ -74,6 +76,7 @@ Le bouton ? de l'éditeur, ou la touche ?, ouvre un mode d'emploi interrogeable,
 | `atelier-pdf.html` | L'application entière : HTML, CSS et JS en ligne |
 | `index.html` | Redirection, pour GitHub Pages |
 | `sw.js` | Fonctionnement hors ligne depuis l'adresse publiée |
+| `fonts/` | Liberation Sans Narrow, jumelle métrique d'Arial Narrow, absente des CDN. Fichiers d'origine, licence GPL v2 avec exception de police (`LICENCE-Liberation.txt`, `COPYING-GPL2.txt`) ; sources : [liberationfonts/liberation-sans-narrow](https://github.com/liberationfonts/liberation-sans-narrow) |
 | `manifest.json`, `icons/` | Installation comme application : barre d'adresse de Chrome ou Edge sur PC, Partager › « Sur l'écran d'accueil » sur iPad et iPhone |
 | `docx-labo.html` | Laboratoire de la conversion Word : mesure la fidélité d'une conversion |
 | `MODE-EMPLOI.md` | Mode d'emploi de l'éditeur |
@@ -90,8 +93,8 @@ Chargées par CDN à l'exécution, pas de build :
 - [qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) 0.3.1, déverrouillage, chargé à la demande
 - [tesseract.js](https://tesseract.projectnaptha.com/) 5, OCR, chargé au premier usage
 - [docx-preview](https://github.com/VolodymyrBaydalka/docxjs) 0.4.1 et [JSZip](https://stuk.github.io/jszip/) 3.10.1, lecture et composition des fichiers Word, chargés au premier usage
-- [@pdf-lib/fontkit](https://github.com/Hopding/fontkit) 1.1.1, intégration des polices dans le PDF converti
-- Polices [Arimo, Tinos et Carlito](https://fontsource.org/), licence OFL, jumelles métriques d'Arial, Times New Roman et Calibri
+- [@pdf-lib/fontkit](https://github.com/Hopding/fontkit) 1.1.1, intégration des polices dans le PDF converti et dans le texte de l'éditeur, chargé au premier usage
+- Polices [Arimo, Tinos et Carlito](https://fontsource.org/), licence OFL, jumelles métriques d'Arial, Times New Roman et Calibri ; [DejaVu Sans et Source Sans 3](https://fontsource.org/), licence OFL, d'allure voisine de Verdana et d'Aptos ; chargées au premier usage
 - Police d'interface [Geist et Geist Mono](https://vercel.com/font), licence OFL, via @fontsource-variable 5.3.0
 
 Une connexion est donc nécessaire au premier chargement. Ensuite, depuis l'adresse publiée, l'outil fonctionne hors ligne : `sw.js` garde l'application, pdf-lib, pdf.js et les polices dès la première visite, et chaque module chargé à la demande (reconnaissance de texte, déverrouillage, conversion Word) après sa première utilisation. Le pied de page l'indique : « L'outil fonctionne hors ligne, seules les bibliothèques d'outils sont téléchargées au chargement de l'application ».
@@ -106,6 +109,7 @@ Une connexion est donc nécessaire au premier chargement. Ensuite, depuis l'adre
 - Les vignettes sont calculées à l'approche de l'écran, avec un écran d'avance : un défilement très rapide sur un long document peut laisser voir un instant des pages grises.
 - Hors ligne seulement depuis l'adresse publiée : un fichier ouvert depuis le disque n'y a pas droit, le navigateur le refuse. Sur iPad et iPhone, Safari efface les données d'un site non visité depuis sept jours ; ajouter l'outil à l'écran d'accueil les préserve.
 - Les fonctions qui déclenchent un téléchargement ne fonctionnent pas dans un aperçu en bac à sable : ouvrir le fichier directement dans le navigateur.
+- Verdana et Aptos n'ont pas de jumelle libre aux mêmes chasses : hors de Chrome et Edge sur ordinateur, DejaVu Sans et Source Sans 3 les remplacent, d'allure voisine, et un texte y occupe une largeur un peu différente. Arial Narrow ne se charge pas depuis un fichier ouvert sur le disque.
 
 ## Licence
 

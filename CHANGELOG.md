@@ -1,5 +1,14 @@
 # Journal des évolutions
 
+## 4 décembre 2026
+
+### Éditeur
+
+- Pipette, à côté des couleurs : elle reprend une couleur de la page pour le texte en cours de saisie, l'objet sélectionné ou le prochain tracé. Une loupe montre le point visé et sa valeur ; au doigt, elle se tient au-dessus du doigt, et le relâcher prélève. La couleur prélevée garde sa pastille dans le nuancier. Échap annule.
+- Six polices de plus pour le texte : Aptos, Arial, Arial Narrow, Calibri, Times New Roman et Verdana, choisies dans une liste où chaque nom s'écrit dans sa police. Elles sont intégrées au PDF, et le fichier intégré est celui qui s'affiche : la police du poste dans Chrome et Edge sur ordinateur, après accord ; ailleurs une police libre, nommée en gris dans la liste.
+- Une couleur choisie pendant la saisie d'un texte s'applique à ce texte, au lieu de valider la saisie.
+- Helvetica s'affiche en Helvetica sur Mac, iPad et iPhone, et non plus dans la police du système.
+
 ## 30 novembre 2026
 
 ### Installation et hors ligne
