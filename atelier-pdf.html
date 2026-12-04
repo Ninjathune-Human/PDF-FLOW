@@ -199,7 +199,7 @@
 
   /* --- commandes : une seule famille de boutons ---
      autonomes : capsule. Imbriqués (menu, palette) : arrondi concentrique au conteneur. */
-  .tbtn,.mbtn,.linklike,.btn{-webkit-tap-highlight-color:transparent}
+  .tbtn,.mbtn,.linklike,.btn,.fontbtn,.pickbtn{-webkit-tap-highlight-color:transparent}
   .tbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h-md);padding:0 14px;border:0;border-radius:var(--pill);background:none;color:var(--ink);
     font:inherit;font-size:var(--fs-md);font-weight:500;letter-spacing:-.006em;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
   .tbtn:hover{background:var(--subtle)}
@@ -493,6 +493,32 @@
   .segi button:hover{color:var(--ink)}
   .segi button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line),var(--shadow-xs)}
   .txtopts{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  /* police : bouton à liste, le nom écrit dans sa police ; largeur fixe, la barre ne bouge pas d'une police à l'autre */
+  .fontbtn{display:inline-flex;align-items:center;gap:4px;width:9.5rem;height:var(--h-sm);padding:0 8px 0 12px;border:0;border-radius:var(--pill);background:var(--subtle);color:var(--ink);
+    box-shadow:inset 0 0 0 1px var(--line);font:inherit;font-size:var(--fs-md);cursor:pointer;transition:box-shadow .15s}
+  .fontbtn:hover{box-shadow:inset 0 0 0 1px var(--line-strong)}
+  #anFontName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+  .fontbtn .chev{display:flex;color:var(--faint);transition:transform .2s var(--ease),color .15s}
+  .fontbtn .chev .i{width:14px;height:14px}
+  .fontbtn[aria-expanded="true"] .chev{transform:rotate(180deg);color:var(--ink)}
+  .fontmenu{position:fixed;min-width:240px;max-height:min(70dvh,440px);overflow-y:auto;overscroll-behavior:contain}
+  .fontmenu .tbtn{font-size:var(--fs-lg);font-weight:400}
+  .fontmenu .tbtn .ck{visibility:hidden;color:var(--ink)}
+  .fontmenu .tbtn[aria-checked="true"] .ck{visibility:visible}
+  .fontmenu .fsub{margin-inline-start:auto;padding-inline-start:14px;font-family:var(--sans);font-size:var(--fs-xs);color:var(--faint);white-space:nowrap}
+  /* pipette : dernière pastille du nuancier ; la couleur prélevée prend place juste avant elle */
+  .pickbtn{display:grid;place-items:center;width:24px;height:24px;flex:0 0 auto;border:0;padding:0;border-radius:50%;background:none;color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s}
+  .pickbtn .i{width:16px;height:16px}
+  .pickbtn:hover{background:var(--surface);color:var(--ink)}
+  .pickbtn[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+  .astage.picking{cursor:crosshair}
+  .astage.picking.loupe-on{cursor:none}
+  /* loupe : pixels de la page agrandis, le point visé au centre ; l'anneau prend la couleur visée */
+  .anloupe{position:fixed;left:0;top:0;z-index:70;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;pointer-events:none;
+    box-shadow:0 0 0 1px rgba(0,0,0,.3),0 0 0 5px var(--pc,#fff),0 0 0 6px rgba(0,0,0,.3),0 12px 30px -8px rgba(0,0,0,.5)}
+  .anloupe canvas{display:block;width:100%;height:100%;border-radius:50%}
+  .anloupe span{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:var(--pill);background:var(--surface);color:var(--ink);
+    font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.04em;white-space:nowrap;box-shadow:0 0 0 1px var(--line),var(--shadow-xs)}
   .zoomgrp{display:flex;align-items:center;gap:0;flex:0 0 auto;height:var(--h-sm);padding:2px;border-radius:var(--pill);background:var(--subtle);box-shadow:inset 0 0 0 1px var(--line)}
   .zoomgrp .iconbtn{width:calc(var(--h-sm) - 4px);height:calc(var(--h-sm) - 4px)}
   .zoomgrp .iconbtn:hover{background:var(--surface);box-shadow:var(--shadow-xs)}
@@ -609,7 +635,7 @@
     .ehead .iconbtn{width:36px} .ehead .pager .iconbtn{width:30px} }
   @media (pointer:coarse){
     .atool{width:44px;height:44px}
-    .sw{width:30px;height:30px}
+    .sw,.pickbtn{width:30px;height:30px}
     .check input{width:22px;height:22px}
     .pcard .pick svg{width:26px;height:26px}
   }
@@ -943,6 +969,8 @@
           <button class="sw" data-color="#1E6FE0" style="background:#1E6FE0" aria-label="Bleu"></button>
           <button class="sw" data-color="#1C7A5B" style="background:#1C7A5B" aria-label="Vert"></button>
           <button class="sw" data-color="#F2C200" style="background:#F2C200" aria-label="Jaune"></button>
+          <button class="sw" id="anCustom" type="button" aria-label="Couleur prélevée" hidden></button>
+          <button class="pickbtn" id="anPick" type="button" data-tip="Pipette : couleur du document" aria-label="Pipette, prendre une couleur du document" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M10.2 7.7V5.3a1.8 1.8 0 0 1 3.6 0v2.4"/><path d="M8.6 7.7h6.8"/><path d="M10.8 7.7v10.2l1.2 2.6 1.2-2.6V7.7"/></g></svg></button>
         </div>
         <div class="swatches" id="anMask" hidden>
           <button class="sw" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Masque blanc"></button>
@@ -963,11 +991,7 @@
         </div>
         <div class="field" id="anWWrap"><label for="anW">Épaisseur</label><input type="range" id="anW" min="1" max="24" step="0.5" value="2.5"></div>
         <div class="txtopts" id="anSizeWrap" hidden>
-          <div class="segi" id="anFontSeg" role="radiogroup" aria-label="Police">
-            <button type="button" data-font="sans" data-tip="Sans empattement" aria-label="Police sans empattement" style="font-family:Helvetica,Arial,sans-serif">Aa</button>
-            <button type="button" data-font="serif" data-tip="Avec empattements" aria-label="Police à empattements" style="font-family:'Times New Roman',Times,serif">Aa</button>
-            <button type="button" data-font="mono" data-tip="Chasse fixe" aria-label="Police à chasse fixe" style="font-family:'Courier New',Courier,monospace">Aa</button>
-          </div>
+          <button class="fontbtn" id="anFontBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="anFontMenu" aria-label="Police : Helvetica"><span id="anFontName">Helvetica</span><span class="chev" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button>
           <div class="field"><label for="anSize">Taille</label><input type="number" id="anSize" min="6" max="96" step="1" value="14"><span>pt</span></div>
           <div class="segi" role="group" aria-label="Style">
             <button type="button" id="anBold" data-tip="Gras" aria-label="Gras" aria-pressed="false" style="font-weight:700">B</button>
@@ -1024,6 +1048,9 @@
         </aside>
       </div>
     </div>
+    <!-- hors de la barre, qui défile et rognerait la liste ; positionnés à l'écran -->
+    <div class="menu fontmenu" id="anFontMenu" role="menu" aria-label="Police" hidden></div>
+    <div class="anloupe" id="anLoupe" aria-hidden="true" hidden><canvas></canvas><span></span></div>
   </div>
 
 <script type="module">
@@ -1387,7 +1414,7 @@ function paintAnnotsOnCanvas(canvas, pg, onLate){
         ctx.drawImage(im, -b.w/2, -b.h/2, b.w, b.h); ctx.restore();
       }
     }
-    else if(a.type==='text'){ const size=(a.size||14)*px; ctx.font=`${a.italic?'italic ':''}${a.bold?'700 ':''}${size}px ${FONT_CSS[a.font||'sans']}`; ctx.textBaseline='alphabetic';
+    else if(a.type==='text'){ const size=(a.size||14)*px; ctx.font=`${a.italic?'italic ':''}${a.bold?'700 ':''}${size}px ${useFont(a.font,a.bold,a.italic)}`; ctx.textBaseline='alphabetic';
       ctx.save(); ctx.translate(X(a.u),Y(a.v)); if(a.rot) ctx.rotate(-a.rot*Math.PI/180);
       (a.text||'').split('\n').forEach((ln,i)=>ctx.fillText(ln, 0, size*0.82+i*size*1.2)); ctx.restore(); }
   }
@@ -2063,7 +2090,59 @@ const HL_OPACITY=0.6;
 const AN_DEFAULT_W={pen:2.5, hl:12, rect:2, ellipse:2, arrow:2, line:2, redact:0, image:0, clip:0};
 const SHAPES=['rect','ellipse','arrow','line'], STROKED=['pen','hl',...SHAPES];
 /* polices du texte : l'affichage et l'export s'appuient sur les familles standard du PDF */
-const FONT_CSS={sans:'-apple-system,Helvetica,Arial,sans-serif', serif:'"Times New Roman",Times,serif', mono:'"Courier New",Courier,monospace'};
+/* polices du texte. Helvetica, Times et Courier sont les polices standard du PDF : rien à intégrer.
+   Les six autres s'intègrent au PDF, et le fichier intégré est celui qui s'affiche : la police de
+   l'appareil quand le navigateur la confie (Chrome et Edge sur ordinateur, après accord), sinon un
+   jumeau libre. Arimo, Tinos, Carlito et Liberation Sans Narrow ont les chasses de l'original ; Verdana
+   et Aptos n'ont pas de jumeau libre servi par un CDN : DejaVu Sans et Source Sans 3 n'en ont que l'allure. */
+const FONTS=[['aptos','Aptos'],['arial','Arial'],['arialn','Arial Narrow'],['calibri','Calibri'],['mono','Courier'],
+  ['sans','Helvetica'],['serif','Times'],['tnr','Times New Roman'],['verdana','Verdana']];
+const FONT_NAME=Object.fromEntries(FONTS);
+const FONT_TWIN={aptos:'Source Sans 3', arial:'Arimo', arialn:'Liberation Sans Narrow', calibri:'Carlito', tnr:'Tinos', verdana:'DejaVu Sans'};
+const FONT_CSS={sans:'Helvetica,Arial,sans-serif', serif:'"Times New Roman",Times,serif', mono:'"Courier New",Courier,monospace'};
+for(const k in FONT_TWIN) FONT_CSS[k]=`"Atelier ${k}","${FONT_NAME[k]}",${k==='tnr'?'serif':'sans-serif'}`;
+const fontVar=(b,i)=>(b?1:0)+(i?2:0);   // 0 romain, 1 gras, 2 italique, 3 gras italique
+const twinUrl=(k,v)=>{ if(k==='arialn') return `fonts/LiberationSansNarrow-${['Regular','Bold','Italic','BoldItalic'][v]}.ttf`;
+  const p=FONT_TWIN[k].toLowerCase().replace(/ /g,'-');
+  return `https://cdn.jsdelivr.net/npm/@fontsource/${p}@5.3.0/files/${p}-latin-${v&1?700:400}-${v&2?'italic':'normal'}.woff`; };
+/* polices de l'appareil : une seule demande par session, faite pendant le geste qui choisit la police,
+   seul moment où le navigateur accepte de poser la question ; sans réponse, les jumeaux servent */
+let fontLocal=null; const fontExact={};
+function fontsOnDevice(){
+  if(!fontLocal) fontLocal=Promise.race([(async()=>window.queryLocalFonts?window.queryLocalFonts():[])(), new Promise(r=>setTimeout(r,20000,[]))]).catch(()=>[]);
+  return fontLocal; }
+const fontBuf=new Map(), fontFace=new Map(), fontFailed=new Set();
+function fontBytes(k,v){ const id=k+v;
+  if(!fontBuf.has(id)) fontBuf.set(id,(async()=>{
+    const fam=FONT_NAME[k].toLowerCase(), sty=['regular','bold','italic','bold italic'][v];
+    const fd=(await fontsOnDevice()).find(f=>f.family.toLowerCase()===fam&&f.style.toLowerCase()===sty);
+    const b=fd&&await (await fd.blob()).arrayBuffer();
+    const ok=!!b&&String.fromCharCode(...new Uint8Array(b,0,4))!=='ttcf';   // une collection ne s'intègre pas telle quelle
+    if(!v) fontExact[k]=ok;   // le romain dit à la liste si la police est l'originale
+    if(ok) return b;
+    const r=await fetch(twinUrl(k,v)); if(!r.ok) throw new Error(String(r.status));
+    return r.arrayBuffer(); })());
+  return fontBuf.get(id); }
+/* rend la police disponible à l'écran et renvoie sa famille CSS ; un rendu suit son arrivée.
+   Un échec reste acquis jusqu'à ce que la police soit choisie de nouveau, sans quoi chaque rendu relancerait la demande */
+function useFont(k,b,i){ k=k||'sans'; const v=fontVar(b,i), id=k+v;
+  if(FONT_TWIN[k]&&!fontFace.has(id)) fontFace.set(id, fontBytes(k,v)
+    .then(buf=>{ const f=new FontFace('Atelier '+k, buf.slice(0), {weight:v&1?'700':'400', style:v&2?'italic':'normal'}); document.fonts.add(f); return f.load(); })
+    .then(()=>{ markTextOpts(); if(annotModal.classList.contains('show')){ renderAnnots(); styleTextInput(); } },
+          ()=>{ fontFailed.add(id); if(k===anFont) notify(`La police ${FONT_NAME[k]} n'a pas pu être chargée : le texte s'enregistrera en Helvetica. Vérifiez la connexion, puis choisissez-la de nouveau.`,{kind:'error'}); }));
+  return FONT_CSS[k]; }
+function retryFont(k){ for(let v=0;v<4;v++){ const id=k+v; if(fontFailed.delete(id)){ fontFace.delete(id); fontBuf.delete(id); } } }
+const FONTKIT='https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js';
+let fontkitLoad=null;
+function loadFontkit(){ if(window.fontkit) return Promise.resolve();
+  return fontkitLoad||(fontkitLoad=new Promise((res,rej)=>{ const el=document.createElement('script'); el.crossOrigin='anonymous'; el.src=FONTKIT;
+    el.onload=res; el.onerror=()=>{ fontkitLoad=null; el.remove(); rej(new Error('fontkit')); }; document.head.appendChild(el); })); }
+/* police intégrée au PDF : une fois par document, réduite aux caractères employés */
+function embedFontOf(doc,k,v){ const m=doc.__fonts||(doc.__fonts=new Map()), id=k+v;
+  if(!m.has(id)) m.set(id,(async()=>{ await loadFontkit(); if(!doc.__fk){ doc.registerFontkit(window.fontkit); doc.__fk=true; }
+    return doc.embedFont((await fontBytes(k,v)).slice(0),{subset:true}); })()
+    .catch(()=>{ notify(`La police ${FONT_NAME[k]} n'a pas pu être intégrée : ce texte est en Helvetica dans le PDF. Vérifiez la connexion, puis recommencez.`,{kind:'error'}); return null; }));
+  return m.get(id); }
 const FONT_STD={sans:['Helvetica','HelveticaBold','HelveticaOblique','HelveticaBoldOblique'], serif:['TimesRoman','TimesRomanBold','TimesRomanItalic','TimesRomanBoldItalic'], mono:['Courier','CourierBold','CourierOblique','CourierBoldOblique']};
 let anFont='sans', anBold=false, anItalic=false;
 let anListP=[], anPtr=0, anTool='select', anColor='#E4322B', anHlColor='#FFEA00', anMaskColor='#FFFFFF', anWidth=2.5, anTextSize=14;
@@ -2078,12 +2157,15 @@ const clamp01=x=>Math.max(0,Math.min(1,x));
 function pg2(){ return anListP[anPtr]; }
 function svgEl(tag,attrs){ const n=document.createElementNS(SVGNS,tag); for(const k in attrs) n.setAttribute(k,attrs[k]); return n; }
 /* le pointeur arrive dans le repère affiché ; on le ramène dans le repère de stockage en annulant la rotation */
-function evtUV(e){
+function stageXY(e){
   const r=anStage.getBoundingClientRect();
   /* le rectangle mesuré est celui de la scène transformée : on annule d'abord l'échelle, puis la rotation */
   const px=(e.clientX-r.left-r.width/2)/anZoom, py=(e.clientY-r.top-r.height/2)/anZoom;
   const t=-anDeg*Math.PI/180, cos=Math.cos(t), sin=Math.sin(t);
-  const x=px*cos-py*sin+anDispW/2, y=px*sin+py*cos+anDispH/2;
+  return {x:px*cos-py*sin+anDispW/2, y:px*sin+py*cos+anDispH/2};   // pixels de la page affichée, hors zoom et rotation
+}
+function evtUV(e){
+  const {x,y}=stageXY(e);
   return {u:anWin.u0+clamp01(x/anDispW)*(anWin.u1-anWin.u0), v:anWin.v0+clamp01(y/anDispH)*(anWin.v1-anWin.v0)};
 }
 
@@ -2351,7 +2433,7 @@ function drawOne(a){
     if(a.rot) n.setAttribute('transform',`rotate(${-a.rot} ${b.cx} ${b.cy})`);
     return n;
   }
-  if(a.type==='text'){ const sz=a.size*anPxPerPt; const t=svgEl('text',{x:DX(a.u),y:DY(a.v)+sz*0.82,fill:a.color,'font-family':FONT_CSS[a.font||'sans'],'font-weight':a.bold?700:400,'font-style':a.italic?'italic':'normal','font-size':sz});
+  if(a.type==='text'){ const sz=a.size*anPxPerPt; const t=svgEl('text',{x:DX(a.u),y:DY(a.v)+sz*0.82,fill:a.color,'font-family':useFont(a.font,a.bold,a.italic),'font-weight':a.bold?700:400,'font-style':a.italic?'italic':'normal','font-size':sz});
     if(a.rot) t.setAttribute('transform',`rotate(${-a.rot} ${DX(a.u)} ${DY(a.v)})`);
     (a.text||'').split('\n').forEach((ln,i)=>{ const ts=svgEl('tspan',{x:DX(a.u),dy:(i?sz*1.2:0)}); ts.textContent=ln||' '; t.appendChild(ts); }); return t; }
 }
@@ -2361,7 +2443,7 @@ function bboxOf(a){
   if(a.type==='text'){ const sz=a.size*anPxPerPt;
     /* largeur mesurée dans la police réelle (famille, graisse, italique) : le cadre colle au texte */
     const mc=bboxOf.ctx||(bboxOf.ctx=document.createElement('canvas').getContext('2d'));
-    mc.font=`${a.italic?'italic ':''}${a.bold?'700 ':''}${sz}px ${FONT_CSS[a.font||'sans']}`;
+    mc.font=`${a.italic?'italic ':''}${a.bold?'700 ':''}${sz}px ${useFont(a.font,a.bold,a.italic)}`;
     const tw=(a.text||' ').split('\n').reduce((m,l)=>Math.max(m,mc.measureText(l).width),0);
     const x=DX(a.u), y=DY(a.v), w=Math.max(20,tw), h=(a.text||'').split('\n').length*sz*1.2;
     if(!a.rot) return {x,y,w,h};
@@ -2501,7 +2583,7 @@ anStage.addEventListener('pointerup',endGesture,true);
 anStage.addEventListener('pointercancel',endGesture,true);
 
 /* --- tools & options --- */
-function setTool(t){ if(anObjCrop) applyObjCrop(); anTool=t;
+function setTool(t){ if(anObjCrop) applyObjCrop(); if(anPicking) endPick(); anTool=t;
   /* une seule icône pour les formes : elle porte la forme en cours, la barre propose les autres */
   const shape=SHAPES.includes(t);
   if(shape){ $('anShapeTool').dataset.tool=t; $('anShapes').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shape===t))); }
@@ -2517,10 +2599,13 @@ document.querySelectorAll('#anTools .atool[data-tool]').forEach(b=>b.addEventLis
 document.querySelector('#anTools .clipt').addEventListener('click',()=>{ if(anClip) notify(CLIP_HINT); });   // l'outil rappelé redit ce qu'il attend
 $('anShapes').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.shape)));
 /* options de texte : elles valent pour la saisie en cours, sinon pour le texte sélectionné, et deviennent le réglage suivant */
-function markTextOpts(){ $('anFontSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.font===anFont)));
+function markTextOpts(){ const n=$('anFontName'); n.textContent=FONT_NAME[anFont]; n.style.fontFamily=FONT_CSS[anFont];
+  anFontBtn.setAttribute('aria-label','Police : '+FONT_NAME[anFont]);
+  anFontMenu.querySelectorAll('[data-font]').forEach(b=>{ const k=b.dataset.font; b.setAttribute('aria-checked',String(k===anFont));
+    b.querySelector('.fsub').textContent=FONT_TWIN[k]&&(fontExact[k]===false||!window.queryLocalFonts)?FONT_TWIN[k]:''; });
   $('anBold').setAttribute('aria-pressed',String(anBold)); $('anItalic').setAttribute('aria-pressed',String(anItalic)); }
 function styleTextInput(){ if(!anPending) return; const t=anText;
-  t.style.fontFamily=FONT_CSS[anPending.font||'sans']; t.style.fontWeight=anPending.bold?'700':'400'; t.style.fontStyle=anPending.italic?'italic':'normal';
+  t.style.fontFamily=useFont(anPending.font,anPending.bold,anPending.italic); t.style.fontWeight=anPending.bold?'700':'400'; t.style.fontStyle=anPending.italic?'italic':'normal';
   t.style.fontSize=(anPending.size*anPxPerPt)+'px'; autoGrow(t); }
 function applyTextOpts(){
   markTextOpts();
@@ -2529,8 +2614,28 @@ function applyTextOpts(){
   if(a&&a.type==='text'){ checkpoint(); Object.assign(a,{font:anFont,bold:anBold,italic:anItalic}); renderAnnots(); }
 }
 /* l'appui sur une option ne doit pas retirer le focus de la saisie, sinon le texte serait validé avant d'être mis en forme */
-anSizeWrap.addEventListener('mousedown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
-$('anFontSeg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ anFont=b.dataset.font; applyTextOpts(); }));
+for(const w of [anSizeWrap, anSwatches]) w.addEventListener('mousedown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
+/* police : une liste, chaque nom écrit dans sa police ; en gris, le jumeau libre qui la remplace sur cet appareil */
+const anFontBtn=$('anFontBtn'), anFontMenu=$('anFontMenu'), PHONE=matchMedia('(max-width:600px)');
+anFontMenu.innerHTML=FONTS.map(([k,n])=>`<button class="tbtn" type="button" role="menuitemradio" aria-checked="false" data-font="${k}"><svg class="i ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span style='font-family:${FONT_CSS[k]}'>${n}</span><span class="fsub"></span></button>`).join('');
+function openFontMenu(open){ anFontBtn.setAttribute('aria-expanded',String(open)); anFontMenu.hidden=!open; if(!open) return;
+  anFontMenu.style.left=anFontMenu.style.top='';   // au téléphone, la feuille basse se place d'elle-même
+  if(!PHONE.matches){ const r=anFontBtn.getBoundingClientRect();
+    anFontMenu.style.left=Math.max(8,Math.min(r.left, innerWidth-anFontMenu.offsetWidth-8))+'px'; anFontMenu.style.top=(r.bottom+6)+'px'; }
+  /* aperçu fidèle : les jumeaux se chargent d'avance là où aucune question n'est posée à l'utilisateur */
+  if(!window.queryLocalFonts||fontLocal) for(const k in FONT_TWIN) useFont(k,false,false);
+  if(document.documentElement.dataset.input==='key') anFontMenu.querySelector('[aria-checked="true"]').focus(); }
+anFontBtn.addEventListener('click',()=>openFontMenu(anFontMenu.hidden));
+anFontMenu.addEventListener('mousedown',e=>e.preventDefault());
+anFontMenu.addEventListener('click',e=>{ const b=e.target.closest('[data-font]'); if(!b) return;
+  if(anFontMenu.contains(document.activeElement)) anFontBtn.focus();
+  openFontMenu(false); anFont=b.dataset.font; retryFont(anFont); applyTextOpts(); });
+anFontMenu.addEventListener('keydown',e=>{ if(!/^Arrow(Up|Down)$/.test(e.key)) return; e.preventDefault();
+  const it=[...anFontMenu.querySelectorAll('[data-font]')], i=it.indexOf(document.activeElement);
+  it[(i+(e.key==='ArrowDown'?1:it.length-1))%it.length].focus(); });
+document.addEventListener('pointerdown',e=>{ if(!anFontMenu.hidden&&!e.target.closest('#anFontMenu,#anFontBtn')) openFontMenu(false); },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!anFontMenu.hidden){ e.preventDefault(); e.stopImmediatePropagation();
+  if(anFontMenu.contains(document.activeElement)) anFontBtn.focus(); openFontMenu(false); } },true);   // ouverte à la souris, la saisie a gardé le focus
 $('anBold').addEventListener('click',()=>{ anBold=!anBold; applyTextOpts(); });
 $('anItalic').addEventListener('click',()=>{ anItalic=!anItalic; applyTextOpts(); });
 markTextOpts();
@@ -2546,12 +2651,69 @@ function syncBar(){
   $('anWWrap').hidden=!STROKED.includes(t);
   anSizeWrap.hidden=t!=='text';
 }
-function markSwatch(group,color){ group.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',String((s.dataset.color||'').toLowerCase()===(color||'').toLowerCase()))); }
-document.querySelectorAll('#anSwatches .sw, #anFluo .sw, #anMask .sw').forEach(b=>b.addEventListener('click',()=>{
-  const c=b.dataset.color; if(b.closest('#anFluo')) anHlColor=c; else if(b.closest('#anMask')) anMaskColor=c; else anColor=c;
-  markSwatch(b.parentElement,c);
+function markSwatch(group,color){ const same=s=>(s.dataset.color||'').toLowerCase()===(color||'').toLowerCase();
+  if(group===anSwatches&&color&&![...group.querySelectorAll('.sw')].some(same)) setCustom(color);   // couleur prélevée : sa pastille la montre
+  group.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',String(same(s)))); }
+/* une couleur, d'une pastille ou de la pipette, vaut pour le texte en saisie, sinon pour l'objet sélectionné, et devient le réglage suivant */
+function applyColor(c,group){ if(anPicking) endPick();
+  if(group===anFluo) anHlColor=c; else if(group===anMask) anMaskColor=c; else anColor=c;
+  markSwatch(group,c);
+  if(anPending&&group===anSwatches){ anPending.color=c; anText.style.color=c; anText.focus({preventScroll:true}); return; }   // au doigt, le clavier se rouvre pendant le geste
   const a=anSel>=0&&pg2().annots[anSel];
-  if(a&&'color'in a&&a.color!==c){ checkpoint(); a.color=c; renderAnnots(); } }));
+  if(a&&'color'in a&&a.color!==c){ checkpoint(); a.color=c; renderAnnots(); } }
+document.querySelectorAll('#anSwatches .sw, #anFluo .sw, #anMask .sw').forEach(b=>b.addEventListener('click',()=>applyColor(b.dataset.color,b.parentElement)));
+/* --- pipette : une couleur prise sur la page rejoint le nuancier, en pastille à côté de la pipette ---
+   Elle se lit sur le canevas de la page, donc sur le document seul, sans les annotations.
+   Souris : la loupe est le pointeur, un clic prélève. Doigt et stylet : la loupe se tient au-dessus,
+   le geste ajuste, le relâcher prélève. Deux doigts gardent le pincement et le déplacement de la vue. */
+const anCustom=$('anCustom'), anPick=$('anPick'), anLoupe=$('anLoupe'), loupeCv=anLoupe.querySelector('canvas'), loupeHex=anLoupe.querySelector('span');
+const LOUPE=112, LOUPE_N=11;   // diamètre en pixels d'écran, pixels de la page vus de part en part
+let anPicking=false, pickTrack=null, loupeRaf=0;
+function setCustom(c){ anCustom.dataset.color=c; anCustom.style.background=c; anCustom.setAttribute('aria-label','Couleur prélevée '+c); anCustom.hidden=false; }
+function startPick(){ if(anPicking){ endPick(); return; }
+  anPicking=true; anPick.setAttribute('aria-pressed','true'); anStage.classList.add('picking'); }
+function endPick(){ anPicking=false; pickTrack=null; anPick.setAttribute('aria-pressed','false'); anStage.classList.remove('picking'); hideLoupe(); }
+function hideLoupe(){ cancelAnimationFrame(loupeRaf); anLoupe.hidden=true; anStage.classList.remove('loupe-on'); }
+/* pixel du canevas sous le pointeur ; null hors de la page */
+function pickAt(e){ const s=stageXY(e); if(!(s.x>=0&&s.y>=0&&s.x<anDispW&&s.y<anDispH)) return null;
+  return {x:Math.floor(s.x*anCanvas.width/anDispW), y:Math.floor(s.y*anCanvas.height/anDispH)}; }
+function drawLoupe(e,p){
+  const dpr=Math.min(3,devicePixelRatio||1), S=LOUPE, N=LOUPE_N, h=N>>1, cell=S/N;
+  if(loupeCv.width!==Math.round(S*dpr)) loupeCv.width=loupeCv.height=Math.round(S*dpr);
+  const g=loupeCv.getContext('2d',{willReadFrequently:true}); g.setTransform(dpr,0,0,dpr,0,0); g.imageSmoothingEnabled=false;
+  g.fillStyle='#fff'; g.fillRect(0,0,S,S);
+  /* la loupe tourne avec la page, pour montrer ce que l'on voit ; la source est bornée au canevas,
+     Safari ne dessinant rien d'une source qui déborde */
+  g.save(); g.translate(S/2,S/2); g.rotate(anDeg*Math.PI/180); g.translate(-S/2,-S/2);
+  const x0=Math.max(0,p.x-h), y0=Math.max(0,p.y-h), x1=Math.min(anCanvas.width,p.x+h+1), y1=Math.min(anCanvas.height,p.y+h+1);
+  g.drawImage(anCanvas,x0,y0,x1-x0,y1-y0,(x0-p.x+h)*cell,(y0-p.y+h)*cell,(x1-x0)*cell,(y1-y0)*cell);
+  g.restore();
+  g.strokeStyle='rgba(0,0,0,.08)'; g.lineWidth=1; g.beginPath();
+  for(let i=1;i<N;i++){ const q=Math.round(i*cell)+.5; g.moveTo(q,0); g.lineTo(q,S); g.moveTo(0,q); g.lineTo(S,q); }
+  g.stroke();
+  const c0=h*cell; g.strokeStyle='#fff'; g.lineWidth=3; g.strokeRect(c0,c0,cell,cell); g.strokeStyle='#18181B'; g.lineWidth=1.25; g.strokeRect(c0,c0,cell,cell);
+  /* couleur lue au centre de la loupe, agrandie sans lissage : c'est le pixel exact de la page */
+  const d=g.getImageData(Math.floor(S*dpr/2),Math.floor(S*dpr/2),1,1).data;
+  const hex='#'+[d[0],d[1],d[2]].map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+  anLoupe.style.setProperty('--pc',hex); loupeHex.textContent=hex;
+  /* au doigt, la loupe et sa valeur se tiennent au-dessus du doigt, ou dessous quand le haut de l'écran manque */
+  const mouse=e.pointerType==='mouse', off=S/2+64, y=mouse?e.clientY:(e.clientY-off-S/2<8?e.clientY+off:e.clientY-off);
+  anLoupe.style.transform=`translate(${e.clientX}px,${y}px)`; anLoupe.hidden=false; anStage.classList.toggle('loupe-on',mouse);
+  return hex;
+}
+anPick.addEventListener('click',startPick);
+anStage.addEventListener('mousedown',e=>{ if(anPicking) e.preventDefault(); });   // la saisie de texte garde le focus
+anStage.addEventListener('pointerdown',e=>{ if(!anPicking||anSpace||e.button>0) return;
+  if(pickTrack){ pickTrack.multi=true; hideLoupe(); return; }   // second doigt : pincement, rien n'est prélevé
+  const p=pickAt(e); if(!p) return;
+  e.preventDefault(); pickTrack={id:e.pointerId,multi:false}; drawLoupe(e,p); });
+annotModal.addEventListener('pointermove',e=>{ if(!anPicking||(pickTrack?(pickTrack.multi||e.pointerId!==pickTrack.id):e.pointerType==='touch')) return;
+  cancelAnimationFrame(loupeRaf); loupeRaf=requestAnimationFrame(()=>{ const p=pickAt(e); if(p) drawLoupe(e,p); else hideLoupe(); }); });
+annotModal.addEventListener('pointerup',e=>{ if(!pickTrack||e.pointerId!==pickTrack.id) return;
+  const p=!pickTrack.multi&&pickAt(e); pickTrack=null; if(!p){ hideLoupe(); return; }
+  const c=drawLoupe(e,p); setCustom(c); applyColor(c,anSwatches); });
+annotModal.addEventListener('pointercancel',e=>{ if(pickTrack&&e.pointerId===pickTrack.id){ pickTrack=null; hideLoupe(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&anPicking){ e.preventDefault(); e.stopImmediatePropagation(); endPick(); } },true);
 markSwatch(anSwatches,anColor); markSwatch(anFluo,anHlColor); markSwatch(anMask,anMaskColor);
 anW.addEventListener('input',()=>{ anWidth=parseFloat(anW.value)||2; if(anSel>=0&&pg2().annots[anSel]&&'w'in pg2().annots[anSel]){ checkpoint('w'+anSel); pg2().annots[anSel].w=anWidth; renderAnnots(); } });
 /* curseur relâché, champ quitté : le réglage suivant sera un nouveau pas d'annulation */
@@ -2561,7 +2723,7 @@ anSize.addEventListener('input',()=>{ anTextSize=parseInt(anSize.value)||14;
   if(anSel>=0&&pg2().annots[anSel]&&pg2().annots[anSel].type==='text'){ checkpoint('s'+anSel); pg2().annots[anSel].size=anTextSize; renderAnnots(); } });
 /* --- pointer drawing --- */
 anSvg.addEventListener('pointerdown',e=>{
-  if(anGesture||anPanDrag||anSpace) return;
+  if(anPicking||anGesture||anPanDrag||anSpace) return;   // la pipette prélève, la scène s'en charge
   anTouchDown=e.pointerType!=='mouse';
   if(anPending) commitText();
   e.preventDefault(); try{ anSvg.setPointerCapture(e.pointerId); }catch(_){}
@@ -2857,13 +3019,13 @@ function autoGrow(t){
 }
 anText.addEventListener('input',()=>autoGrow(anText));
 anText.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); commitText(); } else if(e.key==='Escape'){ e.preventDefault(); hideTextInput(); } });
-/* passer au champ Taille garde la saisie ouverte ; tout autre départ la valide */
-anText.addEventListener('blur',e=>{ if(anPending && !(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#anSizeWrap'))) commitText(); });
+/* passer aux options de texte, aux couleurs ou à la pipette garde la saisie ouverte ; tout autre départ la valide */
+anText.addEventListener('blur',e=>{ if(anPending && !anPicking && !(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#anSizeWrap,#anSwatches,#anFontMenu'))) commitText(); });
 function commitText(){ if(!anPending) return; const val=anText.value.replace(/[ \t]+$/,'').replace(/\n+$/,''); const p=anPending; anPending=null; hideTextInput();
   if(p.replace!=null){ const a=pg2().annots[p.replace]; if(a){
-      const cur=[a.text,a.size,a.font||'sans',!!a.bold,!!a.italic].join('|'), next=[val,p.size,p.font||'sans',!!p.bold,!!p.italic].join('|');
+      const cur=[a.text,a.size,a.font||'sans',!!a.bold,!!a.italic,a.color].join('|'), next=[val,p.size,p.font||'sans',!!p.bold,!!p.italic,p.color].join('|');
       if(!val.trim()||cur!==next) checkpoint();
-      if(val.trim()) Object.assign(a,{text:val,size:p.size,font:p.font,bold:p.bold,italic:p.italic}); else pg2().annots.splice(p.replace,1); } renderAnnots(); return; }
+      if(val.trim()) Object.assign(a,{text:val,size:p.size,font:p.font,bold:p.bold,italic:p.italic,color:p.color}); else pg2().annots.splice(p.replace,1); } renderAnnots(); return; }
   if(val.trim()) commit({type:'text',color:p.color,u:p.u,v:p.v,size:p.size,text:val,rot:p.rot||0,font:p.font,bold:p.bold,italic:p.italic}); else renderAnnots();
 }
 function hideTextInput(){ anText.style.display='none'; anText.value=''; anPending=null; }
@@ -2912,7 +3074,7 @@ anPrev.addEventListener('click',()=>anGo(-1));
 anNext.addEventListener('click',()=>anGo(1));
 anClose.addEventListener('click',closeAnnot);
 annotModal.addEventListener('click',e=>{ if(e.target===annotModal) closeAnnot(); });
-function closeAnnot(){ commitText(); if(anObjCrop) applyObjCrop(); toggleHelp(false); annotModal.classList.remove('show'); anListP.forEach(pg=>refreshCard(pg.id)); }
+function closeAnnot(){ commitText(); if(anObjCrop) applyObjCrop(); if(anPicking) endPick(); openFontMenu(false); toggleHelp(false); annotModal.classList.remove('show'); anListP.forEach(pg=>refreshCard(pg.id)); }
 document.addEventListener('keydown',e=>{ if(!annotModal.classList.contains('show')||cropModal.classList.contains('show')||addModal.classList.contains('show'))return;
   if(typingInAnnot()) return;
   if(anObjCrop){ if(e.key==='Escape'){ e.preventDefault(); cancelObjCrop(); } else if(e.key==='Enter'){ e.preventDefault(); applyObjCrop(); } return; }
@@ -2941,7 +3103,7 @@ const HELP=[
   {t:'Stylo', tool:'pen', d:'Tracé libre à main levée. Couleur et épaisseur dans la barre du haut.', k:'dessiner crayon main levee tracer ecrire signer signature'},
   {t:'Surligneur', tool:'hl', d:'Glissez sur le texte à mettre en évidence. Quatre teintes fluo : jaune, vert, magenta, bleu.', k:'surligner surlignage fluo marqueur stabilo souligner evidence'},
   {t:'Formes', tool:'shape', d:'Choisissez rectangle, ellipse, flèche ou trait dans la barre du haut, puis glissez sur la page.', k:'forme rectangle carre cadre cercle rond ellipse fleche trait ligne entourer'},
-  {t:'Texte', tool:'text', d:'Touchez la page et tapez. Police, taille, gras et italique dans la barre du haut. <kbd>Entrée</kbd> valide, <kbd>Maj</kbd> + <kbd>Entrée</kbd> passe à la ligne. Double-clic, ou double appui au doigt, sur un texte pour le modifier, quel que soit l\'outil.', k:'ecrire taper saisie texte police typo gras italique taille commentaire note legende'},
+  {t:'Texte', tool:'text', d:'Touchez la page et tapez. Police, taille, gras et italique dans la barre du haut. Helvetica, Times et Courier sont les polices de base du PDF ; Aptos, Arial, Arial Narrow, Calibri, Times New Roman et Verdana sont intégrées au fichier : l\'originale quand l\'ordinateur la fournit (Chrome et Edge, après accord), sinon une police libre équivalente, nommée en gris dans la liste. <kbd>Entrée</kbd> valide, <kbd>Maj</kbd> + <kbd>Entrée</kbd> passe à la ligne. Double-clic, ou double appui au doigt, sur un texte pour le modifier, quel que soit l\'outil.', k:'ecrire taper saisie texte police typo typographie caractere gras italique taille commentaire note legende aptos arial narrow calibri times new roman verdana helvetica courier integrer'},
   {t:'Image ou PDF', tool:'image', d:'Choisissez un fichier, puis tracez son emplacement. Une page de PDF reste vectorielle ; s\'il en compte plusieurs, choisissez laquelle.', k:'image photo logo signature tampon importer inserer insertion ajouter pdf fichier'},
   {t:'Copier une zone', tool:'clip', d:'Icône vide : tracez la zone à copier, elle se loge dans l\'icône. Icône pleine : le pointeur porte la miniature de la zone. Un clic la pose à sa taille, son coin haut gauche au point cliqué ; un tracé la pose dans le cadre. Sur cette page ou une autre, dans l\'orientation qu\'elle avait à l\'écran. Reste vectoriel.', k:'copier copie coller collage dupliquer extrait cartouche reproduire zone presse papier pointeur curseur clic taille'},
   {t:'Masque', tool:'redact', d:'Cache définitivement une zone, en blanc par défaut ou en noir. Le contenu masqué est réellement supprimé à l\'enregistrement. Le masque reste toujours dessous : un texte ou un tracé posé ensuite passe dessus.', k:'masquer masquage cacher caviarder rediger redaction effacer anonymiser blanc noir supprimer contenu confidentiel'},
@@ -2950,9 +3112,10 @@ const HELP=[
   {t:'Sélectionner', tool:'select', d:'Touchez un objet, quel que soit l\'outil actif. Un appui hors de la page revient à la sélection.', k:'selectionner selection choisir cliquer toucher objet'},
   {t:'Déplacer un objet', ic:'drag', d:'Sélectionnez-le, puis glissez-le.', k:'deplacer deplacement bouger glisser objet positionner'},
   {t:'Redimensionner, déformer', ic:'resize', d:'Tirez les poignées. Coins d\'une image : proportions gardées. Coins d\'un texte : taille du texte. Flèche : une poignée à chaque bout.', k:'redimensionner redimensionnement taille agrandir reduire poignees etirer deformer'},
-  {t:'Couleur, épaisseur', ic:'color', d:'Sélectionnez l\'objet, puis choisissez dans la barre du haut.', k:'couleur epaisseur trait changer rouge noir bleu'},
+  {t:'Couleur, épaisseur', ic:'color', d:'Sélectionnez l\'objet, puis choisissez dans la barre du haut. Une couleur choisie pendant la saisie d\'un texte vaut pour ce texte.', k:'couleur epaisseur trait changer rouge noir bleu'},
+  {t:'Pipette', ic:'pick', d:'À côté des couleurs : touchez la pipette, puis l\'endroit de la page dont vous voulez la couleur. La loupe montre le point visé ; au doigt, elle se tient au-dessus du doigt, et le relâcher prélève. La couleur va au texte en cours de saisie ou à l\'objet sélectionné, sinon au prochain tracé, et garde sa pastille à côté de la pipette. <kbd>Échap</kbd> annule.', k:'pipette couleur document page prelever prendre reprendre echantillon compte gouttes loupe nuancier teinte assortir identique meme police texte'},
   {t:'Supprimer', ic:'trash', d:'Sélectionnez l\'objet, puis la corbeille rouge en haut ou touche <kbd>Suppr</kbd>.', k:'supprimer suppression effacer enlever retirer objet'},
-  {t:'Annuler, rétablir', ic:'undo', d:'Flèche Annuler en haut ou <kbd>Ctrl</kbd> + <kbd>Z</kbd> : défait la dernière modification de la page, tracé, déplacement, taille, couleur, recadrage ou suppression. La flèche voisine, ou <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>Z</kbd>, la rétablit.', k:'annuler annulation retour arriere defaire undo erreur retablir refaire redo historique'}]},
+  {t:'Annuler, rétablir', ic:'undo', d:'Flèche Annuler en haut ou <kbd>Ctrl</kbd> + <kbd>Z</kbd> : défait la dernière modification de la page, tracé, déplacement, taille, couleur, recadrage ou suppression. La flèche voisine, ou <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>Z</kbd>, la rétablit.', k:'annuler annulation retour arriere defaire undo erreur retablir refaire redo historique'}]},
  {s:'Chercher et terminer', items:[
   {t:'Rechercher un mot', ic:'search', d:'Champ Rechercher : sur la grille, les pages qui contiennent le mot ressortent en jaune avec leur nombre d\'occurrences, les autres s\'estompent, et elles se sélectionnent : le bouton Éditer n\'ouvre qu\'elles. Vider le champ rend la sélection d\'avant. Dans l\'éditeur, chaque occurrence est surlignée sur la page ; <kbd>Entrée</kbd> dans le champ mène à la suivante, d\'une page à l\'autre, <kbd>Maj</kbd> + <kbd>Entrée</kbd> à la précédente.', k:'rechercher chercher trouver mot texte filtre filtrer selectionner selection occurrence suivante precedente'},
   {t:'Terminer', ic:'check', d:'Bouton Terminé : retour aux pages. Rien n\'est écrit dans le fichier avant « Enregistrer le PDF ».', k:'terminer quitter fermer sortir enregistrer enregistrement sauvegarder exporter export'},
@@ -2972,7 +3135,7 @@ const HELP_IC={
   keys:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/>',
   clip:'<rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/>'};
 function helpIcon(it){
-  const q=it.tool==='shape'?'#anShapeTool svg':it.tool==='crop'?'#anCrop svg':it.tool&&it.tool!=='clip'?`#anTools [data-tool="${it.tool}"] svg`:null;
+  const q=it.tool==='shape'?'#anShapeTool svg':it.tool==='crop'?'#anCrop svg':it.ic==='pick'?'#anPick svg':it.tool&&it.tool!=='clip'?`#anTools [data-tool="${it.tool}"] svg`:null;
   const src=q&&document.querySelector(q);
   return src ? src.outerHTML : `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${HELP_IC[it.ic||it.tool]||''}</svg>`;
 }
@@ -4180,10 +4343,11 @@ async function drawAnnots(page, pg, mb, fontArg, offset){
       }catch(_){}
     }
     else if(a.type==='text'){ const size=a.size||14; const phi=((a.rot||0)*Math.PI)/180;
-      /* police standard du PDF selon famille, gras et italique ; une par document, intégrée à la première demande */
-      const fname=FONT_STD[a.font||'sans'][(a.bold?1:0)+(a.italic?2:0)];
+      /* police standard du PDF selon famille, gras et italique, ou police intégrée ; une par document, à la première demande */
+      const k=a.font||'sans', v=fontVar(a.bold,a.italic);
       let font=fontArg;
-      if(fname!=='Helvetica'){ const fc=page.doc.__stdFonts||(page.doc.__stdFonts=new Map());
+      if(FONT_TWIN[k]) font=await embedFontOf(page.doc,k,v)||fontArg;
+      else if(FONT_STD[k][v]!=='Helvetica'){ const fname=FONT_STD[k][v], fc=page.doc.__stdFonts||(page.doc.__stdFonts=new Map());
         if(!fc.has(fname)) fc.set(fname, await page.doc.embedFont(PDFLib.StandardFonts[fname]));
         font=fc.get(fname); }
       /* pdf-lib tourne dans le sens trigonométrique en repère y vers le haut : l'angle écran s'y transpose tel quel.
