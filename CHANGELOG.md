@@ -1,5 +1,35 @@
 # Journal des évolutions
 
+## 13 décembre 2026
+
+### iPad et iPhone
+
+- Plus de zoom de la page à la saisie : champs de recherche, mot de passe, tailles et texte posé sur la page s'écrivent à 16 px au moins, en dessous desquels Safari agrandit la page sans la rétablir.
+- Plus de « tirer pour actualiser » : le geste rechargeait la page et effaçait le travail en cours.
+- Les survols ne restent plus collés au doigt (vignette soulevée, pastille grossie), plus de flash bleu à l'appui, et un appui long sur un menu ne sélectionne plus son libellé.
+- Les commandes répondent dès que le doigt se pose : léger enfoncement des boutons, outils et pastilles.
+- Pastilles, pipette, effacement de la recherche et flèches de page ont une zone d'appui de 44 px, sans changer leur dessin.
+- Texte non grossi en paysage sur iPhone.
+
+### Éditeur
+
+- La recherche et le zoom gardent leur place quel que soit l'outil. Au téléphone, la barre passe sur deux rangs : les options de l'outil, puis recherche et zoom ; la page ne saute plus quand on change d'outil.
+- Déplacée au doigt, la vue garde son élan au relâcher, résiste aux bords puis revient se caler.
+
+### Pages
+
+- Glisser une page reste fluide sur les longs documents, un second doigt posé en route est ignoré, et l'emplacement suit pendant le défilement automatique même si le doigt ne bouge plus.
+- À l'ouverture, la zone de dépôt affiche « Ouverture… », puis l'espace de travail apparaît avec toutes ses pages : le pied de page ne saute plus.
+- Le message « Annuler » ne s'efface plus sous le pointeur ni dans un onglet caché.
+- Enregistrer et Imprimer gardent leur largeur pendant le travail : les boutons voisins ne bougent plus. Imprimer montre l'avancement en pages.
+
+### Démarrage et confort
+
+- Le mode sombre s'ouvre directement en sombre, sans éclair clair.
+- La page s'affiche sans attendre le chargement de pdf-lib et pdf.js, et la police Geist est demandée dès le début.
+- Une fenêtre ouverte bloque le défilement de la page derrière elle.
+- Mouvement réduit : les fondus restent, seuls les déplacements, rebonds et zooms animés disparaissent.
+
 ## 4 décembre 2026
 
 ### Éditeur

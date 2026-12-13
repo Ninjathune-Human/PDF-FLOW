@@ -8,9 +8,13 @@
 <meta name="theme-color" content="#FAFAFA">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Atelier PDF">
+<!-- thème enregistré posé avant le premier rendu : sans cela, le mode sombre s'ouvre sur un éclair clair -->
+<script>try{if(localStorage.getItem('atelier-pdf-theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#09090B';}}catch(_){}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" crossorigin="anonymous"></script>
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.0/files/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- différées : la page s'affiche sans attendre ces 845 Ko ; le module, plus bas, s'exécute après elles -->
+<script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" crossorigin="anonymous"></script>
 <style>
   /* Geist : une seule famille, rendue à l'identique sur PC, iPad et iPhone.
      Sans elle, Windows retombe sur Segoe UI et l'interface perd sa tenue. */
@@ -81,6 +85,12 @@
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   html,body{margin:0}
+  /* plateforme : pas de flash au toucher, pas de texte grossi en paysage, pas de « tirer pour actualiser »
+     (le travail ne vit qu'en mémoire, et Safari ignore la demande de confirmation avant de quitter) */
+  html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-gutter:stable}
+  html,body{overscroll-behavior-y:none}
+  /* fenêtre ouverte : la page derrière ne défile plus ; la gouttière réservée évite le saut de largeur (Windows) */
+  html:has(.modal.show){overflow:hidden}
   body{
     font-family:var(--sans); font-size:var(--fs-md); color:var(--ink); background:var(--bg);
     line-height:1.5; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; text-rendering:optimizeLegibility;
@@ -111,7 +121,7 @@
   .logo .i{width:18px;height:18px}
   .appbar .spacer{flex:1}
   .themebtn{width:var(--h-md);height:var(--h-md);border:0;border-radius:var(--pill);background:var(--surface);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line),var(--shadow-xs);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
-  .themebtn:hover{background:var(--subtle);color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .themebtn:hover{background:var(--subtle);color:var(--ink)} }
   .themebtn .sun{display:none}
   :root[data-theme="dark"] .themebtn .sun{display:block}
   :root[data-theme="dark"] .themebtn .moon{display:none}
@@ -175,13 +185,15 @@
   .plate .pick{display:inline-flex;align-items:center;height:var(--h-md);margin-top:6px;padding:0 16px;border-radius:var(--pill);
     background:var(--surface);color:var(--ink);font-size:var(--fs-md);font-weight:500;cursor:pointer;
     box-shadow:0 0 0 1px var(--line-strong),var(--shadow-sm);transition:box-shadow .25s var(--ease),transform .2s var(--ease)}
-  .plate .pick:hover,.plate .pick:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 1px var(--line-strong),var(--shadow-xs),var(--pick-lift)}
+  .plate .pick:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 1px var(--line-strong),var(--shadow-xs),var(--pick-lift)}
+  @media (hover:hover) and (pointer:fine){ .plate .pick:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--line-strong),var(--shadow-xs),var(--pick-lift)} }
   .plate .pick:active{transform:translateY(0);box-shadow:0 0 0 1px var(--line-strong),inset 0 1px 2px rgba(9,9,11,.12)}
   .plate .pick:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   :root{--pick-lift:0 10px 22px -8px rgba(9,9,11,.30)}
   :root[data-theme="dark"]{--pick-lift:0 12px 26px -8px rgba(0,0,0,.75)}
   /* en sombre, une ombre se voit mal : l'élévation s'y lit aussi à la surface, plus claire quand le bouton monte */
-  :root[data-theme="dark"] .plate .pick:hover,:root[data-theme="dark"] .plate .pick:focus-visible{background:color-mix(in srgb,#fff 8%,var(--surface))}
+  :root[data-theme="dark"] .plate .pick:focus-visible{background:color-mix(in srgb,#fff 8%,var(--surface))}
+  @media (hover:hover) and (pointer:fine){ :root[data-theme="dark"] .plate .pick:hover{background:color-mix(in srgb,#fff 8%,var(--surface))} }
   input[type=file]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}
   /* légende des fonctions, à la manière d'un cartouche */
 
@@ -199,25 +211,27 @@
 
   /* --- commandes : une seule famille de boutons ---
      autonomes : capsule. Imbriqués (menu, palette) : arrondi concentrique au conteneur. */
-  .tbtn,.mbtn,.linklike,.btn,.fontbtn,.pickbtn{-webkit-tap-highlight-color:transparent}
   .tbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h-md);padding:0 14px;border:0;border-radius:var(--pill);background:none;color:var(--ink);
     font:inherit;font-size:var(--fs-md);font-weight:500;letter-spacing:-.006em;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
-  .tbtn:hover{background:var(--subtle)}
+  @media (hover:hover) and (pointer:fine){ .tbtn:hover{background:var(--subtle)} }
   .tbtn:disabled{opacity:.4;cursor:not-allowed}
   .tbtn.quiet,.tbtn.secondary{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),var(--shadow-xs)}
-  .tbtn.quiet:hover,.tbtn.secondary:hover{background:var(--subtle)}
+  @media (hover:hover) and (pointer:fine){ .tbtn.quiet:hover,.tbtn.secondary:hover{background:var(--subtle)} }
   .tbtn.primary{background:var(--primary);color:var(--on-primary);box-shadow:var(--shadow-sm),inset 0 1px 0 rgba(255,255,255,.12);padding:0 16px}
-  .tbtn.primary:hover{background:var(--primary-hover)}
+  @media (hover:hover) and (pointer:fine){ .tbtn.primary:hover{background:var(--primary-hover)} }
   .tbtn.danger{color:var(--danger)}
-  .tbtn.danger:hover{background:var(--danger-bg)}
+  @media (hover:hover) and (pointer:fine){ .tbtn.danger:hover{background:var(--danger-bg)} }
   .tbtn.icononly{width:var(--h-md);padding:0}
   .tbtn.sm{height:var(--h-sm);padding:0 12px;font-size:var(--fs-sm)}
   .tbtn.sm.icononly{width:var(--h-sm);padding:0}
+  /* occupé (holdWidth) : largeur figée, le libellé d'attente se coupe d'un « … » plutôt que d'élargir le bouton */
+  .tbtn.busy{overflow:hidden}
+  .tbtn.busy>span:not(.spin){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
   .tbtn .i{color:inherit}
 
   .linklike{display:inline-flex;align-items:center;height:var(--h-sm);padding:0 10px;border:0;border-radius:var(--pill);background:none;color:var(--ink-2);
     font:inherit;font-size:var(--fs-md);font-weight:500;letter-spacing:-.006em;cursor:pointer;transition:background .15s,color .15s}
-  .linklike:hover{background:var(--subtle);color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .linklike:hover{background:var(--subtle);color:var(--ink)} }
 
   /* barre d'outils */
   .toolbar{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:10px 20px;background:var(--surface);
@@ -231,7 +245,7 @@
   #btnCompress .i,#btnPrint .i{display:none}
   .mbtn{display:inline-flex;align-items:center;gap:4px;height:var(--h-md);padding:0 10px 0 13px;border:0;border-radius:var(--pill);background:none;color:var(--ink-2);
     font:inherit;font-size:var(--fs-md);font-weight:500;letter-spacing:-.006em;cursor:pointer;transition:background .15s,color .15s}
-  .mbtn:hover{background:var(--subtle);color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .mbtn:hover{background:var(--subtle);color:var(--ink)} }
   .mbtn .chev{display:flex;color:var(--faint);transition:transform .2s var(--ease),color .15s}
   .mbtn .chev .i{width:14px;height:14px}
   .mbtn[aria-expanded="true"]{background:var(--subtle);color:var(--ink)}
@@ -243,13 +257,13 @@
   @keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
   .menu .tbtn{width:100%;justify-content:flex-start;text-align:start;height:var(--h-md);padding:0 10px;gap:10px;border-radius:var(--r-sm);font-weight:450;color:var(--ink)}
   .menu .tbtn .i{color:var(--muted)}
-  .menu .tbtn:hover .i{color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .menu .tbtn:hover .i{color:var(--ink)} }
   .msep{height:1px;background:var(--line);margin:6px 4px}
   .beta{margin-inline-start:auto;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:var(--pill);box-shadow:inset 0 0 0 1px var(--line);
     color:var(--muted);font-family:var(--mono);font-size:var(--fs-2xs);font-weight:500;letter-spacing:.06em;text-transform:uppercase}
   .findfield{display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;height:var(--h-md);padding:0 12px;margin-inline-start:6px;border-radius:var(--pill);
     background:var(--surface);color:var(--faint);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .15s,color .15s}
-  .findfield:hover{box-shadow:inset 0 0 0 1px var(--line-strong)}
+  @media (hover:hover) and (pointer:fine){ .findfield:hover{box-shadow:inset 0 0 0 1px var(--line-strong)} }
   .findfield:focus-within{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink),0 0 0 3px var(--ring)}
   .findfield input{border:0;background:none;outline:none;font:inherit;font-size:var(--fs-md);color:var(--ink);width:14ch;min-width:0}
   .findfield input::placeholder{color:var(--faint)}
@@ -279,7 +293,7 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(128px,13vw,168px),1fr));gap:clamp(6px,1vw,12px)}
   .pcard{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 6px;padding:12px 12px 9px;border-radius:var(--r-lg);cursor:pointer;
     transition:background .15s,box-shadow .15s;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  .pcard:hover{background:var(--subtle)}
+  @media (hover:hover) and (pointer:fine){ .pcard:hover{background:var(--subtle)} }
   .pcard[data-sel="1"]{background:var(--subtle);box-shadow:inset 0 0 0 1.5px var(--ink)}
   .pcard:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   /* Maj ou Ctrl tenus font croire au navigateur à une navigation au clavier : après un clic, le cadre de sélection suffit */
@@ -287,12 +301,14 @@
   .thumbwrap{grid-column:1/-1;position:relative;aspect-ratio:1/1.32;display:flex;align-items:center;justify-content:center;
     filter:drop-shadow(0 0 .6px rgba(9,9,11,.45)) drop-shadow(0 3px 6px rgba(9,9,11,.10));transition:transform .2s var(--ease)}
   :root[data-theme="dark"] .thumbwrap{filter:drop-shadow(0 4px 10px rgba(0,0,0,.55))}
-  .pcard:hover .thumbwrap{transform:translateY(-2px)}
+  @media (hover:hover) and (pointer:fine){ .pcard:hover .thumbwrap{transform:translateY(-2px)} }
   .thumbrot{position:absolute;top:50%;left:50%;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);transition:transform .25s var(--ease)}
   .thumbwrap img{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .3s ease;-webkit-user-drag:none;user-select:none;pointer-events:none}
   .thumbwrap img.in{opacity:1}
-  .thumbwrap .skel{width:93.3%;aspect-ratio:1/1.414;background:linear-gradient(100deg,var(--skel-a) 30%,var(--skel-b) 50%,var(--skel-a) 70%);background-size:200% 100%;animation:sh 1.2s infinite}
-  @keyframes sh{to{background-position:-200% 0}}
+  /* reflet du squelette : une bande qui glisse (transformation), pas un fond repeint à chaque image */
+  .thumbwrap .skel{position:relative;overflow:hidden;width:93.3%;aspect-ratio:1/1.414;background:var(--skel-a)}
+  .thumbwrap .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,var(--skel-b) 50%,transparent 70%);transform:translateX(-100%);animation:sh 1.2s infinite}
+  @keyframes sh{to{transform:translateX(100%)}}
   .thumbwrap.blank{width:93.3%;justify-self:center;aspect-ratio:1/1.414;background:#fff;color:#A1A1AA;font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.04em;text-transform:uppercase}
   .pcard .pnum{grid-column:1;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);font-variant-numeric:tabular-nums;padding-inline-start:2px}
   .pcard[data-sel="1"] .pnum{color:var(--ink)}
@@ -301,18 +317,22 @@
   /* pastille de cumul : discrète au repos, visible au survol, à la sélection et au doigt */
   .pcard .pick{position:absolute;left:4px;top:4px;width:var(--tap);height:var(--tap);border:0;padding:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;
     opacity:0;transition:opacity .15s}
-  .pcard:hover .pick,.pcard:focus-within .pick,.pcard[data-sel="1"] .pick,.grid:has(.pcard[data-sel="1"]) .pick{opacity:1}
+  .pcard:focus-within .pick,.pcard[data-sel="1"] .pick,.grid:has(.pcard[data-sel="1"]) .pick{opacity:1}
+  @media (hover:hover) and (pointer:fine){ .pcard:hover .pick{opacity:1} }
   @media (hover:none){ .pcard .pick{opacity:1} }
   .pcard .pick svg{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
   .pcard .pick .disc{fill:rgba(255,255,255,.96);stroke:rgba(9,9,11,.22);stroke-width:1}
   .pcard .pick .tick{fill:none;stroke:transparent;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
-  .pcard .pick:hover .tick{stroke:#A1A1AA}
+  @media (hover:hover) and (pointer:fine){ .pcard .pick:hover .tick{stroke:#A1A1AA} }
   .pcard[data-sel="1"] .pick .disc{fill:var(--primary);stroke:var(--primary)}
   .pcard[data-sel="1"] .pick .tick{stroke:var(--on-primary)}
   .pcard .pick:focus-visible{outline:2px solid var(--ink);outline-offset:-6px;border-radius:50%}
   .pcard.placeholder{pointer-events:none;background:var(--subtle);outline:1.5px dashed var(--line-strong);outline-offset:-1.5px}
   .pcard.placeholder>*{visibility:hidden}
-  .pcard-ghost{position:fixed;margin:0;z-index:80;pointer-events:none;background:var(--surface);box-shadow:0 0 0 1px var(--line),var(--shadow-xl)}
+  /* tuile tenue : l'enveloppe suit le doigt par transformation, la carte à l'intérieur se soulève */
+  .pcard-drag{position:fixed;left:0;top:0;z-index:80;pointer-events:none}
+  .pcard-ghost{margin:0;background:var(--surface);box-shadow:0 0 0 1px var(--line),var(--shadow-xl);transition:transform .15s var(--ease)}
+  .pcard-ghost.lift{transform:scale(1.045)}
   body.reordering{cursor:grabbing}
   body.reordering *{user-select:none!important}
   .empty{grid-column:1/-1;padding:72px 12px;text-align:center;color:var(--muted);font-size:var(--fs-lg)}
@@ -347,15 +367,15 @@
   .pw input{flex:1;height:var(--h-md);font:inherit;font-size:var(--fs-md);padding:0 12px;border:0;border-radius:var(--r-md);background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
   .pw input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--ink),0 0 0 3px var(--ring)}
   .pw .reveal{flex:0 0 auto;width:var(--h-md);height:var(--h-md);border:0;border-radius:var(--r-md);background:var(--surface);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line-strong);cursor:pointer;display:grid;place-items:center}
-  .pw .reveal:hover{color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .pw .reveal:hover{color:var(--ink)} }
   .btn{height:var(--h-lg);padding:0 22px;border:0;border-radius:var(--pill);cursor:pointer;font:inherit;font-size:var(--fs-lg);font-weight:500;letter-spacing:-.01em;background:var(--primary);color:var(--on-primary);
     display:inline-flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-sm),inset 0 1px 0 rgba(255,255,255,.12);transition:background .15s,transform .08s}
-  .btn:hover{background:var(--primary-hover)} .btn:active{transform:scale(.985)}
+  @media (hover:hover) and (pointer:fine){ .btn:hover{background:var(--primary-hover)} } .btn:active{transform:scale(.985)}
   .btn[disabled]{background:var(--subtle);color:var(--faint);box-shadow:none;cursor:not-allowed;transform:none}
-  .btn.download{background:var(--ok);color:#fff} .btn.download:hover{background:var(--ok-hover)}
+  .btn.download{background:var(--ok);color:#fff} @media (hover:hover) and (pointer:fine){ .btn.download:hover{background:var(--ok-hover)} }
   :root[data-theme="dark"] .btn.download{color:#052e16}
   .btn.ghost{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),var(--shadow-xs)}
-  .btn.ghost:hover{background:var(--subtle)}
+  @media (hover:hover) and (pointer:fine){ .btn.ghost:hover{background:var(--subtle)} }
   .btn .spin{width:16px;height:16px;border:2px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
   .unlock-actions{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -372,9 +392,9 @@
   .dhead h2{margin:0;font-size:var(--fs-xl);font-weight:600;letter-spacing:-.018em;flex:1}
   .dhead .nav{display:flex;gap:2px;align-items:center;color:var(--muted);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
   .iconbtn{width:var(--h-sm);height:var(--h-sm);flex:0 0 auto;border:0;border-radius:var(--pill);background:none;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s}
-  .iconbtn:hover{background:var(--subtle);color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .iconbtn:hover{background:var(--subtle);color:var(--ink)} }
   .iconbtn.danger{color:var(--danger)}
-  .iconbtn.danger:hover{background:var(--danger-bg);color:var(--danger)}
+  @media (hover:hover) and (pointer:fine){ .iconbtn.danger:hover{background:var(--danger-bg);color:var(--danger)} }
   .iconbtn:disabled{opacity:.3;cursor:not-allowed;background:none}
   .dbody{display:flex;gap:0;min-height:0;flex:1}
   .stagewrap{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;
@@ -401,7 +421,7 @@
   .dside .grp{font-size:var(--fs-sm);color:var(--muted);line-height:1.55}
   .dside .grp b{color:var(--ink);font-weight:600}
   .dside .tbtn{width:100%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line),var(--shadow-xs)}
-  .dside .tbtn:hover{background:var(--subtle)}
+  @media (hover:hover) and (pointer:fine){ .dside .tbtn:hover{background:var(--subtle)} }
   .field{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:var(--ink-2)}
   .field input[type=number]{width:64px;height:var(--h-sm);font-family:var(--mono);font-size:var(--fs-sm);padding:0 8px;border:0;border-radius:var(--r-sm);background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong);text-align:center}
   .field input:focus{outline:none;box-shadow:inset 0 0 0 1px var(--ink),0 0 0 3px var(--ring)}
@@ -429,7 +449,7 @@
   /* sélecteur segmenté */
   .seg{display:flex;gap:2px;background:var(--subtle);border-radius:var(--pill);padding:3px;width:max-content;box-shadow:inset 0 0 0 1px var(--line)}
   .seg button{height:calc(var(--h-md) - 6px);border:0;background:none;font:inherit;font-size:var(--fs-sm);font-weight:500;color:var(--muted);padding:0 16px;border-radius:var(--pill);cursor:pointer;transition:color .15s,background .15s}
-  .seg button:hover{color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .seg button:hover{color:var(--ink)} }
   .seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line),var(--shadow-sm)}
   .seg button:disabled{opacity:.45;cursor:not-allowed}
 
@@ -443,10 +463,10 @@
   .notice[data-kind="warn"] .ntxt::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#F87171;margin-inline-end:10px;vertical-align:1px}
   .notice .ntxt{min-width:0}
   .notice .nact{flex:0 0 auto;height:var(--h-sm);border:0;border-radius:var(--pill);background:var(--on-primary);color:var(--primary);font:inherit;font-size:var(--fs-sm);font-weight:500;padding:0 14px;cursor:pointer}
-  .notice .nact:hover{opacity:.9}
+  @media (hover:hover) and (pointer:fine){ .notice .nact:hover{opacity:.9} }
   .notice .nact.danger{background:#DC2626;color:#fff}
   .notice .nclose{flex:0 0 auto;width:var(--h-sm);height:var(--h-sm);border:0;border-radius:var(--pill);background:none;color:inherit;opacity:.6;display:grid;place-items:center;cursor:pointer}
-  .notice .nclose:hover{opacity:1;background:color-mix(in srgb,var(--on-primary) 12%,transparent)}
+  @media (hover:hover) and (pointer:fine){ .notice .nclose:hover{opacity:1;background:color-mix(in srgb,var(--on-primary) 12%,transparent)} }
   footer.foot{margin:20px 4px 0;color:var(--muted);font-size:var(--fs-sm);line-height:1.55}
   footer.foot p{margin:0}
   /* centré comme le titre, l'accroche et la zone de dépôt ; l'icône reste dans le fil du texte pour suivre la première ligne */
@@ -464,7 +484,7 @@
   .etitle h2{flex:none;font-size:var(--fs-lg);white-space:nowrap}
   .pager{display:flex;align-items:center;gap:0;height:var(--h-md);padding:2px;border-radius:var(--pill);background:var(--subtle);box-shadow:inset 0 0 0 1px var(--line)}
   .pager .iconbtn{width:calc(var(--h-md) - 4px);height:calc(var(--h-md) - 4px)}
-  .pager .iconbtn:hover:not(:disabled){background:var(--surface);box-shadow:var(--shadow-xs)}
+  @media (hover:hover) and (pointer:fine){ .pager .iconbtn:hover:not(:disabled){background:var(--surface);box-shadow:var(--shadow-xs)} }
   .pager #anPos{min-width:6ch;text-align:center;font-size:var(--fs-sm);font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
   /* filtre de mots actif : le sélecteur prend la teinte des pages trouvées, les flèches ne parcourent qu'elles */
   .pager[data-filter]{background:#FFF7CC;box-shadow:inset 0 0 0 1.5px #F2C200}
@@ -474,9 +494,15 @@
   /* une seule ligne à taille normale ; à texte agrandi la barre défile au lieu de perdre des commandes */
   .abar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-height:54px;padding:8px 14px 8px 16px;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
   .abar::-webkit-scrollbar{display:none}
+  /* options de l'outil à gauche, qui défilent si la place manque ; recherche et zoom fixes à droite :
+     ils ne bougent jamais d'un outil à l'autre */
+  .aopts{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;
+    padding-block:4px;margin-block:-4px}   /* marge de rognage : l'anneau et la zone d'appui des pastilles débordent sans être coupés */
+  .aopts::-webkit-scrollbar{display:none}
+  .aend{display:flex;align-items:center;gap:10px;flex:0 0 auto}
   .swatches{display:flex;gap:4px;padding:4px;border-radius:var(--pill);background:var(--subtle);box-shadow:inset 0 0 0 1px var(--line);flex:0 0 auto}
   .sw{width:24px;height:24px;flex:0 0 auto;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);transition:transform .15s var(--ease),box-shadow .15s}
-  .sw:hover{transform:scale(1.1)}
+  @media (hover:hover) and (pointer:fine){ .sw:hover{transform:scale(1.1)} }
   .sw[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 0 0 2px var(--subtle),0 0 0 3.5px var(--ink)}
   :root[data-theme="dark"] .sw{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
   :root[data-theme="dark"] .sw[aria-pressed="true"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 0 0 2px var(--subtle),0 0 0 3.5px var(--ink)}
@@ -490,13 +516,13 @@
   .segi button{min-width:calc(var(--h-sm) - 6px);height:calc(var(--h-sm) - 6px);padding:0 8px;border:0;border-radius:var(--pill);background:none;color:var(--ink-2);
     font:inherit;font-size:var(--fs-md);font-weight:500;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .12s,color .12s}
   .segi button .i{width:18px;height:18px}
-  .segi button:hover{color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .segi button:hover{color:var(--ink)} }
   .segi button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line),var(--shadow-xs)}
   .txtopts{display:flex;align-items:center;gap:10px;flex:0 0 auto}
   /* police : bouton à liste, le nom écrit dans sa police ; largeur fixe, la barre ne bouge pas d'une police à l'autre */
   .fontbtn{display:inline-flex;align-items:center;gap:4px;width:9.5rem;height:var(--h-sm);padding:0 8px 0 12px;border:0;border-radius:var(--pill);background:var(--subtle);color:var(--ink);
     box-shadow:inset 0 0 0 1px var(--line);font:inherit;font-size:var(--fs-md);cursor:pointer;transition:box-shadow .15s}
-  .fontbtn:hover{box-shadow:inset 0 0 0 1px var(--line-strong)}
+  @media (hover:hover) and (pointer:fine){ .fontbtn:hover{box-shadow:inset 0 0 0 1px var(--line-strong)} }
   #anFontName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
   .fontbtn .chev{display:flex;color:var(--faint);transition:transform .2s var(--ease),color .15s}
   .fontbtn .chev .i{width:14px;height:14px}
@@ -509,7 +535,7 @@
   /* pipette : dernière pastille du nuancier ; la couleur prélevée prend place juste avant elle */
   .pickbtn{display:grid;place-items:center;width:24px;height:24px;flex:0 0 auto;border:0;padding:0;border-radius:50%;background:none;color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s}
   .pickbtn .i{width:16px;height:16px}
-  .pickbtn:hover{background:var(--surface);color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .pickbtn:hover{background:var(--surface);color:var(--ink)} }
   .pickbtn[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
   .astage.picking{cursor:crosshair}
   .astage.picking.loupe-on{cursor:none}
@@ -521,9 +547,9 @@
     font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.04em;white-space:nowrap;box-shadow:0 0 0 1px var(--line),var(--shadow-xs)}
   .zoomgrp{display:flex;align-items:center;gap:0;flex:0 0 auto;height:var(--h-sm);padding:2px;border-radius:var(--pill);background:var(--subtle);box-shadow:inset 0 0 0 1px var(--line)}
   .zoomgrp .iconbtn{width:calc(var(--h-sm) - 4px);height:calc(var(--h-sm) - 4px)}
-  .zoomgrp .iconbtn:hover{background:var(--surface);box-shadow:var(--shadow-xs)}
+  @media (hover:hover) and (pointer:fine){ .zoomgrp .iconbtn:hover{background:var(--surface);box-shadow:var(--shadow-xs)} }
   .zoomgrp .linklike{height:calc(var(--h-sm) - 4px);min-width:6.5ch;justify-content:center;padding:0 4px;font-size:var(--fs-sm);color:var(--ink);font-variant-numeric:tabular-nums}
-  .zoomgrp .linklike:hover{background:var(--surface)}
+  @media (hover:hover) and (pointer:fine){ .zoomgrp .linklike:hover{background:var(--surface)} }
   /* curseur fin : rail de 4 px, bouton blanc posé dessus */
   input[type=range]{-webkit-appearance:none;appearance:none;width:112px;height:20px;background:none;cursor:pointer;margin:0}
   input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:var(--pill);background:var(--line-strong)}
@@ -549,7 +575,7 @@
   .asep{flex:0 0 auto;height:1px;background:var(--line);margin:4px 6px}
   .atool{position:relative;width:36px;height:36px;flex:0 0 auto;border:0;border-radius:9px;background:none;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;transition:background .12s,color .12s}
   .atool .i{width:20px;height:20px}
-  .atool:hover{background:var(--subtle);color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .atool:hover{background:var(--subtle);color:var(--ink)} }
   .atool[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);box-shadow:var(--shadow-sm)}
   .astagewrap{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;
     background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);background-size:20px 20px;background-position:center}
@@ -592,15 +618,17 @@
   .ahelp .findfield input{width:100%}
   .fclear{flex:0 0 auto;width:22px;height:22px;border:0;border-radius:50%;background:var(--subtle);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
   .fclear .i{width:13px;height:13px}
-  .fclear:hover{color:var(--ink)}
+  @media (hover:hover) and (pointer:fine){ .fclear:hover{color:var(--ink)} }
   .findcount{overflow:hidden;text-overflow:ellipsis;min-width:0}
   @media (pointer:coarse){ .fclear{width:28px;height:28px} .fclear .i{width:15px;height:15px} }
   .ahelp-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 8px 14px;-webkit-user-select:text;user-select:text}
   .ahelp-sec{margin:14px 8px 4px;font-family:var(--mono);font-size:var(--fs-2xs);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
   .hitem{display:grid;grid-template-columns:32px minmax(0,1fr);gap:2px 12px;padding:10px 8px;border-radius:var(--r-md)}
-  .hitem:hover,.hitem.pin{background:var(--subtle)}
+  .hitem.pin{background:var(--subtle)}
+  @media (hover:hover) and (pointer:fine){ .hitem:hover{background:var(--subtle)} }
   .hitem .hic{grid-row:1/span 3;width:32px;height:32px;border-radius:9px;background:var(--subtle);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;color:var(--ink-2)}
-  .hitem:hover .hic,.hitem.pin .hic{background:var(--surface)}
+  .hitem.pin .hic{background:var(--surface)}
+  @media (hover:hover) and (pointer:fine){ .hitem:hover .hic{background:var(--surface)} }
   .hitem .hic .i,.hitem .hic svg{width:18px;height:18px}
   .hitem b{font-size:var(--fs-md);font-weight:600;letter-spacing:-.006em;line-height:1.35}
   .hitem p{margin:0;font-size:var(--fs-sm);color:var(--muted);line-height:1.5}
@@ -628,7 +656,11 @@
     .atools::-webkit-scrollbar{display:none}
     .asep{width:1px;height:auto;margin:6px 4px}
     .astagewrap{padding:14px}
-    .abar .findfield{min-width:150px}
+    /* les options de l'outil sur un rang, réservé même vide (la page ne saute pas) ; dessous, recherche et zoom sur le leur */
+    .abar{flex-wrap:wrap;row-gap:8px}
+    .aend{flex:1 0 100%}
+    .aend .findfield{flex:1 1 auto;min-width:0}
+    .aopts{flex:1 0 100%;min-height:calc(var(--h-sm) + 8px)}   /* boîte bordure comprise : la hauteur d'une commande et sa marge de rognage */
   }
   @media (max-width:420px){ .etitle{display:none} .ehead{gap:2px} #anClose{padding-inline:12px}
     /* quatre commandes en icônes à côté du sélecteur de page : on resserre pour tenir sur un téléphone */
@@ -687,6 +719,7 @@
     #btnCompress .lbl,#btnPrint .lbl{display:none}
     #btnExport .xl{display:none}
     #btnExport{padding-inline:13px}   /* « Exporter » seul : la recherche garde sa place à côté d'Imprimer */
+    #btnExport.busy>span:not(.spin){display:none}   /* trop étroit pour un libellé d'attente : la roue seule */
     /* au pouce : le menu s'ouvre en feuille au bas de l'écran */
     .menu{position:fixed;left:12px;right:12px;top:auto;bottom:max(12px,env(safe-area-inset-bottom));min-width:0;max-width:none;padding:8px;border-radius:var(--r-xl);
       box-shadow:0 0 0 1px var(--line),0 -8px 40px -8px rgba(9,9,11,.35);animation:sheet .26s var(--ease)}
@@ -695,7 +728,33 @@
     .selbar .vsep{display:none}
   }
   @keyframes sheet{from{opacity:0;transform:translateY(24px)}}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* appui : la commande répond dès que le doigt ou la souris se pose, pas au relâcher */
+  .tbtn,.mbtn,.linklike,.iconbtn,.atool,.themebtn,.fontbtn,.pickbtn,.seg button,.segi button,.notice .nact,.notice .nclose{
+    transition-property:background-color,color,box-shadow,opacity,transform;transition-duration:.15s;transition-timing-function:var(--ease)}
+  .tbtn:active:not(:disabled),.mbtn:active,.linklike:active,.iconbtn:active:not(:disabled),.atool:active,.themebtn:active,.fontbtn:active,
+  .seg button:active:not(:disabled),.segi button:active,.notice .nact:active,.notice .nclose:active{transform:scale(.97)}
+  .sw:active,.pickbtn:active{transform:scale(.9)}
+  /* dans un menu, la ligne entière ne rétrécit pas : elle se teinte */
+  .menu .tbtn:active{transform:none;background:var(--subtle)}
+  /* commandes : un appui long ne sélectionne pas leur libellé ; le contenu, lui, reste sélectionnable */
+  button,summary,.plate .pick{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  @media (pointer:coarse){
+    /* aucun champ sous 16 px : Safari agrandirait la page à la saisie sans la rétablir */
+    .findfield input,.pw input,.field input[type=number]{font-size:16px}
+    /* cibles portées à 44 px sans changer le dessin : une zone d'appui invisible déborde */
+    .sw,.pickbtn,.fclear,.ehead .pager .iconbtn{position:relative}
+    .sw::before,.pickbtn::before{content:"";position:absolute;inset:-7px -2px}
+    .fclear::before{content:"";position:absolute;inset:-8px}
+    .ehead .pager .iconbtn::before{content:"";position:absolute;inset:-2px -5px}
+  }
+
+  /* mouvement réduit : plus de déplacement, de rebond ni de mise à l'échelle ; les fondus courts restent, ils aident à suivre */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition-property:opacity,color,background-color,border-color,box-shadow!important}
+    .modal.show,.dialog,.menu,.notice,.ahelp{animation:fade .18s ease!important}
+    .dsx,.dsy,.ds,.dslot,.ds .d-hl,.ds .d-pen,.ds .d-crop,.findhl.pulse,.clipt.pop .clipbox,.thumbwrap .skel::after{animation:none!important}
+  }
 </style>
 </head>
 <body>
@@ -962,6 +1021,7 @@
         <button class="tbtn primary" id="anClose" type="button">Terminé</button>
       </div>
       <div class="abar">
+        <div class="aopts">
         <div class="swatches" id="anSwatches">
           <button class="sw" data-color="#E4322B" style="background:#E4322B" aria-label="Rouge"></button>
           <button class="sw" data-color="#1B1E22" style="background:#1B1E22" aria-label="Noir"></button>
@@ -998,7 +1058,8 @@
             <button type="button" id="anItalic" data-tip="Italique" aria-label="Italique" aria-pressed="false" style="font-style:italic;font-family:'Times New Roman',Times,serif">I</button>
           </div>
         </div>
-        <span class="spacer"></span>
+        </div>
+        <div class="aend">
         <div class="findfield">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
           <input type="search" id="anFindIn" placeholder="Rechercher…" aria-label="Rechercher dans le document" autocomplete="off" spellcheck="false">
@@ -1009,6 +1070,7 @@
           <button class="iconbtn" id="anZoomOut" type="button" aria-label="Réduire"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
           <button class="linklike" id="anZoomLbl" type="button" data-tip="Ajuster à la fenêtre" aria-label="Zoom 100 %, ajuster à la fenêtre">100 %</button>
           <button class="iconbtn" id="anZoomIn" type="button" aria-label="Agrandir"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+        </div>
         </div>
       </div>
       <div class="abody">
@@ -1124,7 +1186,7 @@ async function runQpdf(args, files){
 /* Non bloquant, annoncé aux lecteurs d'écran, et porteur d'une issue :
    soit une action réparatrice, soit une phrase qui dit quoi faire. */
 const notice=$('notice'), noticeTxt=$('noticeTxt'), noticeAct=$('noticeAct'), noticeClose=$('noticeClose');
-let noticeTimer=0;
+let noticeTimer=0, noticeLeft=0, noticeAt=0, noticeHold=false;
 function notify(msg, opts){
   const o=opts||{};
   clearTimeout(noticeTimer);
@@ -1133,16 +1195,28 @@ function notify(msg, opts){
   if(o.action){ noticeAct.hidden=false; noticeAct.textContent=o.action.label; noticeAct.classList.toggle('danger', !!o.action.danger); noticeAct.onclick=()=>{ hideNotice(); o.action.run(); }; }
   else { noticeAct.hidden=true; noticeAct.onclick=null; }
   notice.hidden=false;
-  noticeTimer=setTimeout(hideNotice, o.action ? 9000 : 6000);
+  noticeLeft=o.action ? 9000 : 6000; noticeAt=0; noticeRun();
 }
 function hideNotice(){ clearTimeout(noticeTimer); notice.hidden=true; noticeAct.onclick=null; }
 noticeClose.addEventListener('click',hideNotice);
+/* le message ne s'efface pas sous le doigt ni dans un onglet caché : son délai s'arrête et reprend ensuite (2 s au moins),
+   pour qu'un « Annuler » ne disparaisse jamais au moment où on l'atteint */
+function noticeRun(){ clearTimeout(noticeTimer); if(notice.hidden||noticeHold||document.hidden) return; noticeAt=Date.now(); noticeTimer=setTimeout(hideNotice,noticeLeft); }
+function noticePause(){ clearTimeout(noticeTimer); if(noticeAt){ noticeLeft=Math.max(2000,noticeLeft-(Date.now()-noticeAt)); noticeAt=0; } }
+notice.addEventListener('pointerenter',()=>{ noticeHold=true; noticePause(); });
+notice.addEventListener('pointerleave',()=>{ noticeHold=notice.contains(document.activeElement); noticeRun(); });
+notice.addEventListener('focusin',()=>{ noticeHold=true; noticePause(); });
+notice.addEventListener('focusout',e=>{ if(notice.contains(e.relatedTarget)) return; noticeHold=false; noticeRun(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) noticePause(); else noticeRun(); });
 
 /* ============ helpers ============ */
 const NF0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}), NF1=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1});
 const fmtSize=b=>b<1024?b+'\u00a0o':b<1048576?NF0.format(b/1024)+'\u00a0Ko':NF1.format(b/1048576)+'\u00a0Mo';
 function download(bytes,name,type='application/pdf'){ const blob=new Blob([bytes],{type}); const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
 function toast(el,kind,html){ el.dataset.kind=kind; el.querySelector('.txt').innerHTML=html; }
+/* bouton occupé : il garde sa largeur, le libellé d'attente s'y loge, et les commandes voisines ne bougent pas */
+function holdWidth(b){ b.style.width=b.getBoundingClientRect().width+'px'; b.classList.add('busy'); }
+function freeWidth(b){ b.style.width=''; b.classList.remove('busy'); }
 
 /* render a page (rotation forced to 0) at target long-side px */
 async function renderPage(jsdoc, index0, targetLong){
@@ -1216,12 +1290,16 @@ function makePagesFromSource(srcId){
 /* une image ou un document Word ouvre une session comme un PDF : il est d'abord converti */
 async function onFile(file){
   if(!file) return false;
+  /* l'espace de travail n'apparaît qu'avec ses pages : d'ici là, la zone de dépôt dit qu'elle travaille */
+  const big=intake.querySelector('.big'), idle=big.textContent; big.textContent='Ouverture…'; intake.setAttribute('aria-busy','true');
+  try{
   const warns=[]; let bytes;
   try{ bytes=await fileToPdf(file, warns); }
   catch(err){ console.error('Ouverture :',err); notify(readFailMsg([file]),{kind:'warn'}); return false; }
   await openDocument(bytes, isPdf(file) ? file.name : file.name.replace(/\.[^.]+$/,'')+'.pdf');
   if(isWord(file)) notify(['Conversion bêta : vérifiez la mise en page. Pour un rendu exact, exportez le document en PDF depuis Word ou Pages.', ...warns].join(' '));
   return true;
+  }finally{ big.textContent=idle; intake.removeAttribute('aria-busy'); }
 }
 async function openDocument(bytes, name){
   baseName=(name||'document').replace(/\.pdf$/i,'');
@@ -1232,7 +1310,6 @@ async function openDocument(bytes, name){
   anClip=null; updateClipIcon();   // une zone copiée ne survit pas au changement de document
   ureadoutWrap.hidden=true; pwWrap.classList.remove('show'); pwIn.value=''; resetUnlockBtn();
 
-  shell.dataset.loaded='1';
   // try to open for editing
   let editable=true;
   try{
@@ -1244,6 +1321,8 @@ async function openDocument(bytes, name){
     else { editable=false; }
   }
   docLocked=!editable;
+  /* l'espace de travail n'apparaît qu'une fois le nombre de pages connu : la grille s'y pose d'un coup, le pied de page ne saute plus */
+  shell.dataset.loaded='1';
   renderGrid();
   savedSig=printSig();
   if(!editable) openUnlock();
@@ -1649,11 +1728,14 @@ function deletePages(ids){
 }
 
 /* ============ drag & drop reorder — tuile flottante + reflow FLIP (souris + tactile / iPad) ============ */
-let rdrag=null, ghost=null, dragOffX=0, dragOffY=0, dragRAF=0, lastY=0, dragEndAt=0;
+let rdrag=null, ghost=null, dragOffX=0, dragOffY=0, dragRAF=0, lastX=0, lastY=0, dragEndAt=0, dragId=null, slots=[];
 function blockTouch(e){ e.preventDefault(); }
-function cardUnder(x,y){ let best=null,bd=Infinity;
-  grid.querySelectorAll('.pcard').forEach(el=>{ const b=el.getBoundingClientRect(); const cx=b.left+b.width/2, cy=b.top+b.height/2; const d=(x-cx)**2+(y-cy)**2; if(d<bd){bd=d; best={el,cx};} });
-  return best; }
+/* cases de la grille, mesurées une fois au départ, en coordonnées du document : pendant le glisser seules les cartes
+   changent de case, les cases ne bougent pas. Plus aucune mesure de la page à chaque mouvement du doigt. */
+function measureSlots(){ slots=[...grid.querySelectorAll('.pcard')].map(el=>{ const b=el.getBoundingClientRect();
+  return {cx:b.left+b.width/2+scrollX, cy:b.top+b.height/2+scrollY}; }); }
+function slotUnder(x,y){ let best=-1,bd=Infinity; const px=x+scrollX, py=y+scrollY;
+  slots.forEach((s,i)=>{ const d=(px-s.cx)**2+(py-s.cy)**2; if(d<bd){bd=d; best=i;} }); return best; }
 function renumberCards(){ [...grid.querySelectorAll('.pcard')].forEach((c,i)=>{ const n=c.querySelector('.pnum'); if(n)n.textContent=i+1; }); }
 /* Alt + flèche : les pages données (la sélection, ou la page qui a le focus) reculent ou avancent d'un rang, ensemble */
 function movePagesBy(ids, d){ const set=new Set(ids), moving=pages.filter(p=>set.has(p.id)), rest=pages.filter(p=>!set.has(p.id));
@@ -1661,48 +1743,53 @@ function movePagesBy(ids, d){ const set=new Set(ids), moving=pages.filter(p=>set
   pages=[...rest.slice(0,at),...moving,...rest.slice(at)]; return true; }
 function commitOrder(){ const order=[...grid.querySelectorAll('.pcard')].map(c=>+c.dataset.id); const rank=new Map(order.map((id,i)=>[id,i]));
   pages.sort((a,b)=>rank.get(a.id)-rank.get(b.id)); renumberCards(); }
-function reorderTo(targetEl,before){
-  const cards=[...grid.querySelectorAll('.pcard')];
-  const firstRects=new Map(cards.map(c=>[c,c.getBoundingClientRect()]));
-  if(before) grid.insertBefore(rdrag,targetEl); else grid.insertBefore(rdrag,targetEl.nextSibling);
-  cards.forEach(c=>{ if(c===rdrag) return; const first=firstRects.get(c); const last=c.getBoundingClientRect();
-    const dx=first.left-last.left, dy=first.top-last.top; if(!dx&&!dy) return;
-    c.style.transition='none'; c.style.transform=`translate(${dx}px,${dy}px)`;
+/* la carte tenue prend la case j ; les cartes déplacées glissent de leur ancienne case vers la nouvelle,
+   en partant de là où leur animation en cours les a laissées */
+function reorderTo(j,before){
+  const cards=[...grid.querySelectorAll('.pcard')], target=cards[j];
+  if(!target||target===rdrag||(before?target.previousElementSibling:target.nextElementSibling)===rdrag) return;
+  const prev=new Map(cards.map((c,i)=>[c,i]));
+  if(before) grid.insertBefore(rdrag,target); else grid.insertBefore(rdrag,target.nextSibling);
+  [...grid.querySelectorAll('.pcard')].forEach((c,k)=>{ const i=prev.get(c); if(c===rdrag||i===k) return;
+    const m=new DOMMatrixReadOnly(getComputedStyle(c).transform);
+    c.style.transition='none'; c.style.transform=`translate(${slots[i].cx-slots[k].cx+m.e}px,${slots[i].cy-slots[k].cy+m.f}px)`;
     requestAnimationFrame(()=>{ c.style.transition='transform .28s cubic-bezier(.2,.8,.2,1)'; c.style.transform=''; }); });
   renumberCards();
 }
-function autoScroll(){ if(!rdrag) return; const m=84,vh=innerHeight,y=lastY;
+/* à chaque image : défilement au bord, puis case visée, même quand le doigt ne bouge plus et que la grille défile sous lui */
+function dragFrame(){ if(!rdrag) return; const m=84,vh=innerHeight,y=lastY;
   if(y<m) scrollBy(0,-Math.ceil((m-y)/5)); else if(y>vh-m) scrollBy(0,Math.ceil((y-(vh-m))/5));
-  dragRAF=requestAnimationFrame(autoScroll); }
-function moveDrag(e){ if(!rdrag) return; e.preventDefault(); lastY=e.clientY;
-  ghost.style.left=(e.clientX-dragOffX)+'px'; ghost.style.top=(e.clientY-dragOffY)+'px';
-  const t=cardUnder(e.clientX,e.clientY); if(!t||t.el===rdrag) return;
-  reorderTo(t.el, e.clientX<t.cx);
-}
-function endDrag(){ if(!rdrag) return; cancelAnimationFrame(dragRAF);
+  const j=slotUnder(lastX,lastY); if(j>=0) reorderTo(j, lastX+scrollX<slots[j].cx);
+  dragRAF=requestAnimationFrame(dragFrame); }
+/* seul le pointeur qui a saisi la tuile la déplace et la lâche : un second doigt posé en route est ignoré */
+function moveDrag(e){ if(!rdrag||e.pointerId!==dragId) return; e.preventDefault(); lastX=e.clientX; lastY=e.clientY;
+  ghost.style.transform=`translate3d(${lastX-dragOffX}px,${lastY-dragOffY}px,0)`; }
+function endDrag(e){ if(!rdrag||e.pointerId!==dragId) return; cancelAnimationFrame(dragRAF);
   removeEventListener('pointermove',moveDrag); removeEventListener('pointerup',endDrag); removeEventListener('pointercancel',endDrag);
   removeEventListener('touchmove',blockTouch); dragEndAt=performance.now();
   document.body.classList.remove('reordering');
-  const r=rdrag.getBoundingClientRect(); const g=ghost, card=rdrag; rdrag=null; let done=false;
-  g.style.transition='left .22s cubic-bezier(.2,.8,.2,1), top .22s cubic-bezier(.2,.8,.2,1), transform .22s cubic-bezier(.2,.8,.2,1)';
-  g.style.left=r.left+'px'; g.style.top=r.top+'px'; g.style.transform='scale(1)';
-  const finish=()=>{ if(done)return; done=true; g.remove(); if(ghost===g)ghost=null; card.classList.remove('placeholder'); commitOrder(); };
-  g.addEventListener('transitionend',finish,{once:true}); setTimeout(finish,260);
+  const r=rdrag.getBoundingClientRect(), wrap=ghost, card=rdrag; rdrag=null; dragId=null; let done=false;
+  wrap.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)'; wrap.style.transform=`translate3d(${r.left}px,${r.top}px,0)`;
+  wrap.firstChild.classList.remove('lift');
+  const finish=()=>{ if(done)return; done=true; wrap.remove(); if(ghost===wrap)ghost=null; card.classList.remove('placeholder'); commitOrder(); };
+  wrap.addEventListener('transitionend',ev=>{ if(ev.target===wrap) finish(); }); setTimeout(finish,260);
 }
 function startDrag(card, cx, cy, pointerId){
   try{ card.setPointerCapture(pointerId); }catch(_){}
+  measureSlots();
   const r=card.getBoundingClientRect();
-  dragOffX=cx-r.left; dragOffY=cy-r.top;
-  ghost=card.cloneNode(true); ghost.classList.add('pcard-ghost');
-  ghost.style.width=r.width+'px'; ghost.style.height=r.height+'px'; ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px'; ghost.style.transition='none';
-  ghost.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
+  dragOffX=cx-r.left; dragOffY=cy-r.top; dragId=pointerId; lastX=cx; lastY=cy;
+  const g=card.cloneNode(true); g.classList.add('pcard-ghost'); g.style.width=r.width+'px'; g.style.height=r.height+'px';
+  g.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
+  ghost=document.createElement('div'); ghost.className='pcard-drag'; ghost.appendChild(g);
+  ghost.style.transform=`translate3d(${r.left}px,${r.top}px,0)`;
   document.body.appendChild(ghost);
-  requestAnimationFrame(()=>{ ghost.style.transition='transform .15s cubic-bezier(.2,.8,.2,1), box-shadow .15s ease'; ghost.style.transform='scale(1.045)'; });
+  requestAnimationFrame(()=>g.classList.add('lift'));
   card.classList.add('placeholder');
-  rdrag=card; lastY=cy; document.body.classList.add('reordering');
+  rdrag=card; document.body.classList.add('reordering');
   addEventListener('pointermove',moveDrag,{passive:false}); addEventListener('pointerup',endDrag); addEventListener('pointercancel',endDrag);
   addEventListener('touchmove',blockTouch,{passive:false}); // le défilement natif est bloqué une fois la tuile saisie
-  dragRAF=requestAnimationFrame(autoScroll);
+  dragRAF=requestAnimationFrame(dragFrame);
 }
 /* saisie sur toute la tuile : à la souris/au stylet après un court déplacement, au doigt après un appui maintenu (sinon la page défile normalement) */
 const DRAG_THRESH=6, TOUCH_HOLD=320;
@@ -2516,14 +2603,14 @@ function applyView(){
   anZoomLbl.textContent=Math.round(anZoom*100)+' %'; anZoomLbl.setAttribute('aria-label',`Zoom ${anZoomLbl.textContent}, ajuster à la fenêtre`);
   anZoomOut.disabled=anZoom<=Z_MIN+0.001; anZoomIn.disabled=anZoom>=Z_MAX-0.001;
 }
-function resetView(){ anZoom=1; anPanX=0; anPanY=0; applyView(); }
+function resetView(){ stopFling(); anZoom=1; anPanX=0; anPanY=0; applyView(); }
 function clampPan(){
   const w=anStage.offsetWidth*anZoom, h=anStage.offsetHeight*anZoom;
   const lx=Math.max(0,(w-anStage.offsetWidth)/2+60), ly=Math.max(0,(h-anStage.offsetHeight)/2+60);
   anPanX=Math.max(-lx,Math.min(lx,anPanX)); anPanY=Math.max(-ly,Math.min(ly,anPanY));
 }
 /* garde le point sous le curseur immobile pendant le changement d'échelle */
-function zoomAt(cx,cy,nz){
+function zoomAt(cx,cy,nz){ stopFling();
   nz=Math.max(Z_MIN,Math.min(Z_MAX,nz));
   const r=anStage.getBoundingClientRect(), ccx=r.left+r.width/2, ccy=r.top+r.height/2;
   const dx=(cx-ccx)/anZoom, dy=(cy-ccy)/anZoom;
@@ -2537,7 +2624,7 @@ anZoomLbl.addEventListener('click',resetView);
 /* molette : pincement du trackpad pour zoomer, défilement pour déplacer */
 anStage.parentElement.addEventListener('wheel',e=>{
   if(!annotModal.classList.contains('show')) return;
-  e.preventDefault();
+  e.preventDefault(); stopFling();
   if(e.ctrlKey||e.metaKey) zoomAt(e.clientX,e.clientY,anZoom*Math.exp(-e.deltaY/240));
   else if(e.shiftKey){ anPanX-=(e.deltaX||e.deltaY); clampPan(); applyView(); }
   else { anPanX-=e.deltaX; anPanY-=e.deltaY; clampPan(); applyView(); }
@@ -2549,19 +2636,52 @@ document.addEventListener('keyup',e=>{ if(e.code==='Space'){ anSpace=false; anSt
 const anPts=new Map();
 function gestureState(){ const [a,b]=[...anPts.values()];
   return {d:Math.hypot(a.x-b.x,a.y-b.y), mx:(a.x+b.x)/2, my:(a.y+b.y)/2}; }
+/* élan : lâchée en mouvement au doigt ou au stylet, la vue continue sur sa lancée et ralentit comme un défilement d'iOS ;
+   tirée au-delà d'un bord, elle résiste de plus en plus au lieu de buter, puis revient se caler. Tout appui l'arrête où elle est. */
+let anFling=0, anVel={x:0,y:0,t:0};
+function stopFling(){ if(anFling){ cancelAnimationFrame(anFling); anFling=0; } }
+function trackPanVel(dx,dy){ const now=performance.now(), dt=Math.max(1,now-anVel.t);
+  anVel={x:anVel.x*0.6+dx/dt*0.4, y:anVel.y*0.6+dy/dt*0.4, t:now}; }   // moyenne glissante : un dernier événement isolé ne décide pas seul
+function panBounds(){ const w=anStage.offsetWidth*anZoom, h=anStage.offsetHeight*anZoom;
+  return {x:Math.max(0,(w-anStage.offsetWidth)/2+60), y:Math.max(0,(h-anStage.offsetHeight)/2+60)}; }
+function rubber(v,lim,dim){ const o=Math.abs(v)-lim; if(o<=0) return v; const c=0.55; return Math.sign(v)*(lim+o*dim*c/(dim+c*o)); }
+/* réciproque : une vue saisie pendant son retour au bord repart de là où elle est, sans saut */
+function unrubber(v,lim,dim){ const f=Math.abs(v)-lim; if(f<=0) return v; const c=0.55; return Math.sign(v)*(lim+f*dim/(c*Math.max(1,dim-f))); }
+function beginPan(e){ stopFling(); const b=panBounds(), r=anStage.parentElement;
+  anPanDrag={x:e.clientX,y:e.clientY,rx:unrubber(anPanX,b.x,r.clientWidth),ry:unrubber(anPanY,b.y,r.clientHeight),fling:e.pointerType!=='mouse'};
+  anVel={x:0,y:0,t:performance.now()}; }
+function releasePan(fling){
+  const b=panBounds();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ clampPan(); applyView(); return; }
+  let vx=0, vy=0; if(fling && performance.now()-anVel.t<80){ vx=anVel.x; vy=anVel.y; }   // doigt immobile avant de lever : pas d'élan
+  let last=performance.now();
+  const settle=(p,v,lim,dt)=>{ if(Math.abs(p)<=lim) return [p,v]; const f=Math.pow(0.8,dt/16); return [Math.sign(p)*(lim+(Math.abs(p)-lim)*f), v*f]; };
+  const step=now=>{ const dt=Math.min(32,now-last); last=now;
+    if(!annotModal.classList.contains('show')){ anFling=0; return; }
+    const d=Math.pow(0.998,dt); vx*=d; vy*=d; anPanX+=vx*dt; anPanY+=vy*dt;
+    [anPanX,vx]=settle(anPanX,vx,b.x,dt); [anPanY,vy]=settle(anPanY,vy,b.y,dt);
+    const out=Math.abs(anPanX)>b.x+0.5||Math.abs(anPanY)>b.y+0.5;
+    if(out||Math.abs(vx)>0.01||Math.abs(vy)>0.01){ applyView(); anFling=requestAnimationFrame(step); }
+    else { anFling=0; clampPan(); applyView(); } };
+  anFling=requestAnimationFrame(step);
+}
+anStage.parentElement.addEventListener('pointerdown',stopFling,true);
 anStage.addEventListener('pointerdown',e=>{
-  if(anSpace||e.button===1){ e.preventDefault(); e.stopPropagation(); anPanDrag={x:e.clientX,y:e.clientY}; anStage.classList.add('panning'); try{ anStage.setPointerCapture(e.pointerId); }catch(_){} return; }
+  if(anSpace||e.button===1){ e.preventDefault(); e.stopPropagation(); beginPan(e); anStage.classList.add('panning'); try{ anStage.setPointerCapture(e.pointerId); }catch(_){} return; }
   if(e.pointerType!=='touch') return;
   anPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(anPts.size===2){ anObj=null; anDrag=null; if(anPanDrag){ anPanDrag=null; anStage.classList.remove('panning'); } renderAnnots(); const g=gestureState(); anGesture={d0:g.d,z0:anZoom,mx:g.mx,my:g.my}; }
+  if(anPts.size===2){ anObj=null; anDrag=null; if(anPanDrag){ anPanDrag=null; anStage.classList.remove('panning'); } renderAnnots(); const g=gestureState(); anGesture={d0:g.d,z0:anZoom,mx:g.mx,my:g.my}; anVel={x:0,y:0,t:performance.now()}; }
 },true);
 anStage.addEventListener('pointermove',e=>{
-  if(anPanDrag){ e.preventDefault(); e.stopPropagation(); anPanX+=e.clientX-anPanDrag.x; anPanY+=e.clientY-anPanDrag.y; anPanDrag={x:e.clientX,y:e.clientY}; clampPan(); applyView(); return; }
+  if(anPanDrag){ e.preventDefault(); e.stopPropagation(); const dx=e.clientX-anPanDrag.x, dy=e.clientY-anPanDrag.y, p=anPanDrag, b=panBounds(), r=anStage.parentElement;
+    p.x=e.clientX; p.y=e.clientY; p.rx+=dx; p.ry+=dy; trackPanVel(dx,dy);
+    anPanX=rubber(p.rx,b.x,r.clientWidth); anPanY=rubber(p.ry,b.y,r.clientHeight); applyView(); return; }
   if(!anPts.has(e.pointerId)) return;
   anPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(!anGesture||anPts.size!==2) return;
   e.preventDefault(); e.stopPropagation();
   const g=gestureState();
+  trackPanVel(g.mx-anGesture.mx, g.my-anGesture.my);
   anPanX+=g.mx-anGesture.mx; anPanY+=g.my-anGesture.my; anGesture.mx=g.mx; anGesture.my=g.my;
   zoomAt(g.mx,g.my,anGesture.z0*(g.d/anGesture.d0));
 },true);
@@ -2569,7 +2689,7 @@ anStage.addEventListener('pointermove',e=>{
 for(const m of [annotModal,cropModal]) m.addEventListener('selectstart',e=>{ if(!e.target.closest||!e.target.closest('input,textarea')) e.preventDefault(); });
 /* déplacement de la vue lancé depuis la sélection ou depuis la table : la capture passe à la
    scène, dont les écouteurs gèrent déjà le glissement */
-function startPan(e){ anPanDrag={x:e.clientX,y:e.clientY}; anStage.classList.add('panning'); try{ anStage.setPointerCapture(e.pointerId); }catch(_){} }
+function startPan(e){ beginPan(e); anStage.classList.add('panning'); try{ anStage.setPointerCapture(e.pointerId); }catch(_){} }
 /* un appui sur la table, hors de la page, rend l'outil de sélection et lâche la sélection */
 anStage.parentElement.addEventListener('pointerdown',e=>{
   if(e.target!==e.currentTarget || !annotModal.classList.contains('show')) return;
@@ -2578,7 +2698,9 @@ anStage.parentElement.addEventListener('pointerdown',e=>{
   if(anTool!=='select') setTool('select'); else { anSel=-1; renderAnnots(); }
   if(anZoom>1.001||anSpace||e.button===1){ e.preventDefault(); startPan(e); }
 });
-function endGesture(e){ if(anPanDrag){ anPanDrag=null; anStage.classList.remove('panning'); } anPts.delete(e.pointerId); if(anPts.size<2) anGesture=null; }
+function endGesture(e){ const pan=anPanDrag, two=!!anGesture&&anPts.has(e.pointerId);
+  if(anPanDrag){ anPanDrag=null; anStage.classList.remove('panning'); } anPts.delete(e.pointerId); if(anPts.size<2) anGesture=null;
+  if(pan) releasePan(pan.fling); else if(two) releasePan(true); }
 anStage.addEventListener('pointerup',endGesture,true);
 anStage.addEventListener('pointercancel',endGesture,true);
 
@@ -2606,7 +2728,12 @@ function markTextOpts(){ const n=$('anFontName'); n.textContent=FONT_NAME[anFont
   $('anBold').setAttribute('aria-pressed',String(anBold)); $('anItalic').setAttribute('aria-pressed',String(anItalic)); }
 function styleTextInput(){ if(!anPending) return; const t=anText;
   t.style.fontFamily=useFont(anPending.font,anPending.bold,anPending.italic); t.style.fontWeight=anPending.bold?'700':'400'; t.style.fontStyle=anPending.italic?'italic':'normal';
-  t.style.fontSize=(anPending.size*anPxPerPt)+'px'; autoGrow(t); }
+  sizeTextInput(t, anPending.size*anPxPerPt, anPending.rot); autoGrow(t); }
+/* Safari agrandit la page dès qu'un champ de moins de 16 px reçoit le focus, et ne la rétablit pas :
+   la saisie se compose toujours à 16 px au moins, puis se réduit à sa taille réelle par transformation */
+let anTextK=1;
+function sizeTextInput(t, sz, rot){ anTextK=Math.min(1, sz/16);
+  t.style.fontSize=Math.max(16, sz)+'px'; t.style.transform=`rotate(${-(rot||0)}deg) scale(${anTextK})`; }
 function applyTextOpts(){
   markTextOpts();
   if(anPending){ Object.assign(anPending,{font:anFont,bold:anBold,italic:anItalic}); styleTextInput(); anText.focus(); return; }
@@ -2995,8 +3122,8 @@ function showTextInput(u,v,size,color,val,rot){ const t=anText; const sz=size*an
   /* le rendu pose le haut du cadratin sur v ; dans un textarea, l'interligne de 1,2 ajoute
      une demi-conduite de 0,1 em au-dessus du glyphe, qu'il faut retrancher */
   t.style.display='block'; t.style.left=DX(u)+'px'; t.style.top=(DY(v)-sz*0.1)+'px';
-  t.style.transformOrigin='0 0'; t.style.transform=`rotate(${-(rot||0)}deg)`;
-  anTextRun=(rot===90||rot===270) ? anDispH : anDispW; t.style.fontSize=(size*anPxPerPt)+'px'; t.style.color=color; t.value=val; autoGrow(t);
+  t.style.transformOrigin='0 0';
+  anTextRun=(rot===90||rot===270) ? anDispH : anDispW; sizeTextInput(t, sz, rot); t.style.color=color; t.value=val; autoGrow(t);
   /* le clavier d'iPad et d'iPhone ne s'ouvre que si le focus est donné pendant le geste lui-même, jamais après un délai :
      souris, tout de suite ; doigt et Pencil, au relâcher (pointerup), seul moment que Safari tient pour un geste */
   if(anTouchDown) anFocusOnUp=true; else focusText(); }
@@ -3013,8 +3140,8 @@ function autoGrow(t){
   anMeasure.style.fontWeight=cs.fontWeight; anMeasure.style.fontStyle=cs.fontStyle; anMeasure.style.letterSpacing=cs.letterSpacing;
   let w=0;
   for(const ln of String(t.value||'').split('\n')){ anMeasure.textContent=ln||' '; w=Math.max(w, anMeasure.offsetWidth); }
-  const room=Math.max(48, (anTextRun||anDispW)-6);
-  t.style.width=Math.min(room, Math.max(48, w+10))+'px';
+  const room=Math.max(48, (anTextRun||anDispW)-6), k=anTextK;   // largeurs voulues à l'écran, ramenées au repère du champ agrandi
+  t.style.width=Math.min(room/k, Math.max(48/k, w+10/k))+'px';
   t.style.height='auto'; t.style.height=t.scrollHeight+'px';
 }
 anText.addEventListener('input',()=>autoGrow(anText));
@@ -4176,10 +4303,10 @@ async function buildPdf(list){
 }
 btnExport.addEventListener('click',async()=>{
   if(pages.length===0)return;
-  btnExport.disabled=true; const label=btnExport.innerHTML; btnExport.innerHTML='<span class="spin"></span>Enregistrement…';
+  btnExport.disabled=true; const label=btnExport.innerHTML; holdWidth(btnExport); btnExport.innerHTML='<span class="spin"></span><span>Enregistrement…</span>';
   try{ download(await buildPdf(pages), baseName+' — édité.pdf'); savedSig=printSig(); }
   catch(e){ notify("L'enregistrement a échoué : "+(e&&e.message||e)+". Extrayez une sélection réduite (Modifier › Extraire la sélection) pour identifier la page en cause.",{kind:'warn'}); }
-  btnExport.disabled=false; btnExport.innerHTML=label;
+  btnExport.disabled=false; btnExport.innerHTML=label; freeWidth(btnExport);
 });
 
 /* ============ OCR (reconnaissance de texte, tesseract.js chargé à la demande) ============ */
@@ -4514,15 +4641,16 @@ function clearPrint(){ prSeq++; prSig=null; printSheet.innerHTML=''; prUrls.forE
 function launchPrint(){ document.body.classList.add('printing'); window.print(); }
 async function preparePrint(sig){
   clearPrint(); const token=prSeq; let doc=null;
-  const label=btnPrint.innerHTML; btnPrint.disabled=true;
-  const progress=t=>{ btnPrint.innerHTML='<span class="spin"></span><span class="lbl">'+t+'</span>'; };
-  progress('Préparation…');
+  const label=btnPrint.innerHTML; btnPrint.disabled=true; holdWidth(btnPrint);
+  /* dans la largeur du bouton : la roue, puis l'avancement en pages */
+  const progress=t=>{ btnPrint.innerHTML='<span class="spin"></span>'+(t?'<span class="lbl">'+t+'</span>':''); };
+  progress('');
   try{
     const bytes=await buildPdf(pages); if(token!==prSeq) return false;
     doc=await pdfjsLib.getDocument({data:bytes}).promise;
     for(let i=1;i<=doc.numPages;i++){
       if(token!==prSeq) return false;
-      if(doc.numPages>1) progress(`Préparation… ${i}/${doc.numPages}`);
+      if(doc.numPages>1) progress(`${i}/${doc.numPages}`);
       const page=await doc.getPage(i), v1=page.getViewport({scale:1});
       const vp=page.getViewport({scale:PRINT_PX/Math.max(v1.width,v1.height)});
       const c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
@@ -4540,7 +4668,7 @@ async function preparePrint(sig){
     console.error('Impression :',err);
     if(token===prSeq) notify("L'impression n'a pas pu être préparée ("+(err&&err.message||err)+"). Enregistrez le PDF, puis imprimez-le depuis votre lecteur de PDF.",{kind:'warn'});
     return false;
-  }finally{ if(doc) doc.destroy(); btnPrint.disabled=false; btnPrint.innerHTML=label; }
+  }finally{ if(doc) doc.destroy(); btnPrint.disabled=false; btnPrint.innerHTML=label; freeWidth(btnPrint); }
 }
 async function doPrint(){
   if(!pages.length||prBusy) return;
