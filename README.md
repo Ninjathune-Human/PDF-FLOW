@@ -37,6 +37,7 @@ Atelier PDF : [MIT](LICENSE). Les composants ci-dessous gardent leur propre lice
 | Composant · Component | Licence · License |
 |---|---|
 | [pdf-lib](https://pdf-lib.js.org/) 1.17.1, [@pdf-lib/fontkit](https://github.com/Hopding/fontkit) 1.1.1 | MIT |
+| Icônes · Icons : [Phosphor Icons](https://phosphoricons.com/) 2.1.1 | MIT |
 | [pdf.js](https://mozilla.github.io/pdf.js/) 3.11.174 | Apache 2.0 |
 | [qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) 0.3.1, [qpdf](https://qpdf.readthedocs.io/) | ISC, Apache 2.0 |
 | [tesseract.js](https://tesseract.projectnaptha.com/) 5.1.1 | Apache 2.0 |

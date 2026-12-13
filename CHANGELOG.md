@@ -2,6 +2,12 @@
 
 ## 13 décembre 2026
 
+### Icônes
+
+- Toutes les icônes passent à Phosphor (Regular), un seul dessin cohérent dans les menus, les barres et l'éditeur ; seule la marque garde son trait.
+- L'outil actif de l'éditeur prend la couleur de son outil, dessin plus épais en blanc, avec un petit rebond à la sélection : le bleu pour Sélectionner, le violet pour le Stylo, le jaune pour le Surligneur, et ainsi de suite. Les autres restent sobres, et s'inclinent légèrement au survol de la souris.
+- Le README cite Phosphor Icons (MIT) parmi les composants.
+
 ### iPad et iPhone
 
 - Plus de zoom de la page à la saisie : champs de recherche, mot de passe, tailles et texte posé sur la page s'écrivent à 16 px au moins, en dessous desquels Safari agrandit la page sans la rétablir.
