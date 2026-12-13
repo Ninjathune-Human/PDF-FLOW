@@ -189,3 +189,7 @@ Variables : `--bg`, `--surface`, `--subtle`, `--line`, `--line-strong`, `--ink`,
 - Mode d'emploi : tableau `HELP` (sections, fiches `t`, `d`, mots-clés `k`, `tool` pour le bouton Utiliser), panneau `#anHelpPanel`. Recherche `helpSearch` : normalisation sans accents, mots vides retirés, mot exact 3, début de mot 2, même racine 1,5, faute de frappe (distance de Damerau-Levenshtein 1, ou 2 au-delà de six lettres) 1, titre compté double. Toute nouvelle fonction de l'éditeur ajoute sa fiche, avec ses synonymes, et `MODE-EMPLOI.md` se régénère depuis `HELP`
 - Double appui : `isDoubleTap` le reconnaît dans le `pointerdown` de la scène (moins de 400 ms, moins de 10 px), `doubleTap` valide un recadrage d'objet ou ouvre un texte en modification. Pas d'évènement `dblclick` sur la scène : le premier appui redessine l'objet sous le pointeur, et le navigateur ne l'émet plus
 - Une fonction, une seule façon de l'appeler. Minimiser les boutons
+
+## Dépôt
+
+Commits signés `Ninjathune <238749322+Ninjathune-Human@users.noreply.github.com>`, l'adresse noreply de GitHub, jamais l'adresse personnelle (les commits antérieurs à décembre 2026 la portent encore, l'historique n'a pas été réécrit). La ligne `Co-Authored-By` de Claude reste. Licence MIT (`LICENSE`) ; les polices de `fonts/` gardent la leur.

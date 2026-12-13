@@ -32,7 +32,7 @@ Edit a PDF without installing or uploading anything. Organise and merge pages, c
 
 ## Licences · Licenses
 
-Atelier PDF : licence à définir · license to be decided.
+Atelier PDF : [MIT](LICENSE). Les composants ci-dessous gardent leur propre licence · The components below keep their own license.
 
 | Composant · Component | Licence · License |
 |---|---|
