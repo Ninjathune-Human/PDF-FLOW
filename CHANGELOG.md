@@ -2,6 +2,11 @@
 
 ## 13 décembre 2026
 
+### Recadrage
+
+- La fenêtre de recadrage montre la page dans son orientation réelle, qu'elle ait été pivotée dans l'atelier ou qu'elle arrive déjà tournée dans le fichier : la zone tracée est celle qu'on retrouve dans la vignette et dans l'éditeur.
+- Appliqué à toutes les pages, le recadrage garde la même zone à l'écran sur chacune, quelle que soit son orientation.
+
 ### Icônes
 
 - Toutes les icônes passent à Phosphor (Regular), un seul dessin cohérent dans les menus, les barres et l'éditeur ; seule la marque garde son trait.

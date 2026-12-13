@@ -30,7 +30,7 @@ Une image ajoutée est convertie en PDF d'une page au moment de l'ajout, puis tr
 
 - Grille : la vignette pivote, le conteneur intérieur échange ses dimensions pour ne pas déborder de sa case.
 - Annotation : la scène entière pivote via un conteneur dédié, et `evtUV` (par `stageXY`, position en pixels d'affichage, que la pipette emploie aussi) ramène le pointeur dans le repère de stockage en annulant d'abord l'échelle du zoom, puis la rotation. L'ordre importe peu, la mise à l'échelle étant uniforme, mais l'oubli de l'échelle décale le tracé proportionnellement à la distance au centre.
-- Recadrage : la modale affiche encore la page non tournée. Incohérence connue, non résolue.
+- Recadrage : la modale affiche la page tournée (rendu non tourné pivoté dans `cropCanvas`). Le cadre `cropNorm` vit dans ce repère affiché : `rotNorm(n, deg)` y porte un rectangle du repère de la page, `rotNorm(n, 360 - deg)` l'y ramène. À l'application, chaque page reçoit la zone telle qu'elle s'affiche, convertie avec sa propre orientation, y compris quand le recadrage vaut pour toutes. Supprimer les marges détecte sur le rendu non tourné, puis convertit.
 
 Une annotation texte mémorise dans `rot` l'orientation d'affichage au moment de la saisie, et se dessine avec la rotation inverse autour de son ancre. Elle reste donc solidaire du papier. Les conventions d'angle s'inversent entre l'écran, en y vers le bas, et le format PDF, en y vers le haut : les décalages de ligne d'un texte multiligne doivent subir la même rotation que le texte, sans quoi les lignes s'empilent selon l'axe vertical de la page.
 
